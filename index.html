@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b232e">
 <title>SGO USAR</title>
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="logo-sgo.png" type="image/png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SGO USAR">
 <style>
 :root{
   --bg:#11161d; --panel:#1b232e; --panel2:#243040; --line:#324154;
@@ -183,7 +185,9 @@ details.hd .bd{padding:0 14px 6px}
 @media print{
   @page{size:A4;margin:10mm 9mm 14mm 9mm;
     @bottom-right{content:"PAG. " counter(page) " DI " counter(pages);font:700 8pt Arial,sans-serif}
-    @bottom-left{content:"Generato con SGO USAR · USAR M Sardegna";font:7pt Arial,sans-serif;color:#666}}
+}
+  @page fasc{ @bottom-right{content:""} }
+  body.fasc #print .pm{page:fasc}
   html,body{height:auto;overflow:visible;background:#fff!important;color:#000;display:block}
   body>*:not(#print){display:none!important}
   #print{display:block;font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#000}
@@ -213,6 +217,8 @@ details.hd .bd{padding:0 14px 6px}
 #print .pph img{width:45mm;height:45mm;object-fit:cover;margin:2px;border:1px solid #000}
 #print .pval{white-space:pre-wrap;min-height:11pt}
 #print .pnote{font-size:7.5pt;color:#333}
+#print .pcred{font-size:6.5pt;color:#555;text-align:right;padding:2px 4px;border-top:1px solid #000}
+.pvpages .pcred{font-size:6.5pt;color:#555;text-align:right;padding:2px 4px;border-top:1px solid #000}
 .pvpages .pm{border:1.5px solid #000}
 .pvpages .ptop{width:100%;border-collapse:collapse;border-bottom:1.5px solid #000}
 .pvpages .ptop td{border:none;vertical-align:middle;padding:5px 6px}
@@ -527,6 +533,7 @@ const TESTATA = {
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
 const VERSIONE = "1.0";
+const REVISIONE = "02/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
 const DEMO = !/github\.io$|^localhost$|^127\./.test(location.hostname);
@@ -617,13 +624,13 @@ function render(){
 /* ---------- ACCESSO ---------- */
 function vLogin(main){
   main.innerHTML = `<div class="wrap" style="padding-top:22px">
-    <img src="logo-usar.png" style="display:block;width:96px;height:96px;margin:0 auto;object-fit:contain">
+    <img src="logo-sgo.png" style="display:block;width:120px;height:120px;margin:0 auto;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))">
     <h1 class="pg" style="text-align:center">SGO <span style="color:var(--red2)">USAR</span></h1>
     <p class="sub" style="text-align:center">Sistema di Gestione Operativa · Moduli digitali</p>
     <div class="card">
       <div class="fld"><label class="lb">Nome e cognome</label><input class="in" id="lgN" placeholder="es. Rossi Mario" autocomplete="name"></div>
       <div class="fld"><label class="lb">Qualifica / funzione</label><input class="in" id="lgQ" placeholder="es. Capo squadra, Logistica…"></div>
-      <div class="fld"><label class="lb">PIN squadra</label><input class="in" id="lgP" inputmode="numeric" placeholder="in anteprima: 2026" style="letter-spacing:3px"></div>
+      <div class="fld"><label class="lb">PIN squadra</label><input class="in" id="lgP" inputmode="numeric" placeholder="${DEMO?"in anteprima: 2026":"••••••"}" style="letter-spacing:3px"></div>
       <button class="btn pri blk" onclick="doLogin()">ENTRA</button>
       <p class="sub" style="margin:12px 0 0;font-size:12.5px">Il tuo nome viene scritto in automatico come compilatore e accanto a ogni cosa che aggiungi.</p>
     </div>${footer()}</div>`;
@@ -1068,7 +1075,7 @@ document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && !DEMO
 /* ---------- OSPITE (PCU, UCL, terzi) da link #d=…&k=… ---------- */
 function vOspite(main){
   main.innerHTML = `<div class="wrap" style="padding-top:18px">
-    <img src="logo-usar.png" style="display:block;width:84px;height:84px;margin:0 auto;object-fit:contain">
+    <img src="logo-sgo.png" style="display:block;width:110px;height:110px;margin:0 auto;object-fit:contain">
     <h1 class="pg" style="text-align:center">Modulo SGO da compilare</h1>
     <p class="sub" style="text-align:center">La squadra USAR M Sardegna ti ha inviato un modulo.<br>Scrivi chi sei: il tuo nome resterà accanto a quello che aggiungi.</p>
     <div class="card">${fIn("gsN","Nome e cognome",ME&&ME.nome)}${fIn("gsQ","Ente / funzione",ME&&ME.qual,"es. PCU, UCL, Polizia Locale, 118…")}
@@ -1148,7 +1155,7 @@ function stampaInbox(){
 /* =====================================================================
    STAMPA – layout modulo ufficiale SGO, pagine automatiche
    ===================================================================== */
-function stampa(ids){ $("#print").innerHTML = htmlStampa(ids); stampaOra(); }
+function stampa(ids){ $("#print").innerHTML = htmlStampa(ids); document.body.classList.toggle("fasc", ids.length>1); stampaOra(); }
 function stampaOra(){
   let inFrame = true; try{ inFrame = window.self!==window.top; }catch(e){}
   if(!inFrame){ setTimeout(()=>window.print(), 250); return; }
@@ -1163,34 +1170,50 @@ function fascicolo(evId){
   const ord = [...ORDINE.R,...ORDINE.B,...ORDINE.V]; ds.sort((a,b)=>ord.indexOf(a.mod)-ord.indexOf(b.mod) || a.num-b.num);
   stampa(ds.map(d=>d.id));
 }
+const SOTTOTITOLO = {
+  "08":"Modulo da compilare inserendo le informazioni raccolte da una testimonianza",
+  "09":"Modulo da compilare inserendo le informazioni raccolte da una testimonianza",
+  "12":"Scheda informativa da compilare e inviare prima della partenza e da consegnare all'arrivo all'unità RDC",
+  "13":"Pacchetto informativo per le squadre/moduli USAR che ricevono un'assegnazione",
+  "14":"Utilizzato per definire la priorità dei potenziali siti operativi",
+  "15":"Rapporto dell'attività di un periodo/turno di lavoro (o passaggio di consegne)",
+  "16":"Informazioni della vittima estricata da consegnare al PCA/PCU/SCC/UCC",
+  "17":"Riassunto situazione generale delle operazioni svolte dell'emergenza o nel settore"};
+/* campi aggiunti dall'app (non presenti nel modulo cartaceo): stampati solo se compilati, in fondo come allegati */
+const SOLO_APP = {"08":["test","foto"],"09":["gps"],"13":["foto"],"14":["foto"],"15":["foto"],"16":["foto"]};
 function hv(v,t){ if(v==null||v==="") return ""; if(Array.isArray(v)) return v.join(", ");
   if(t==="d") return fD(v); if(t==="dt") return fDTL(v); if(t==="yn") return v==="si"?"SI":"NO"; return v; }
 function htmlStampa(ids){
   return ids.map((id,ix)=>{ const d=docById(id), m=M(d.mod), c=col(d.mod), ev=evById(d.ev)||{};
     let H = `<div class="pm" style="--pc:${c};${ix?"break-before:page;page-break-before:always;":""}">
       <table class="ptop"><tr><td class="pl"><img src="${LOGO_BASE}logo-vvf.png"><img src="${LOGO_BASE}logo-usar.png"></td>
-        <td class="pt1">VIGILI DEL FUOCO<small>USAR M SARDEGNA · SGO USAR</small></td>
+        <td class="pt1">VIGILI DEL FUOCO<small>USAR M SARDEGNA</small></td>
         <td class="nn" style="background:${c}">${d.mod}</td><td class="tt">${esc(m.t)}</td></tr></table>`;
     const ts = TESTATA[m.h] || TESTATA.N;
     const hc = ts.map(([k,l])=>[l, (k==="inizio"||k==="fine")?fDTL(d.head[k]):d.head[k]]);
-    if(m.h==="N") hc.push(["Foglio n°", d.num]);
+    if(m.h==="N") hc.push(["N°", d.num]);
     H += `<table>${chunk(hc, 4).map(r=>"<tr>"+r.map(([l,v])=>`<td class="hk">${esc(l)}</td><td class="hv">${esc(v||"")}</td>`).join("")+"</tr>").join("")}</table>`;
     if(m.extra) H += `<table><tr>${m.extra.map(([k,l])=>`<td class="hk">${esc(l)}</td><td class="hv">${esc(d.f[k]||"")}</td>`).join("")}</tr></table>`;
-    if(m.desc) H += `<div class="pnote" style="padding:3px 6px;border-top:1px solid #000">${esc(m.desc)}</div>`;
+    if(SOTTOTITOLO[d.mod]) H += `<div class="pnote" style="padding:3px 6px;border-top:1px solid #000;font-style:italic">${esc(SOTTOTITOLO[d.mod])}</div>`;
     if(m.k==="check"){ let i=0;
-      m.sez.forEach(([t,items])=>{ H += `<div class="psec" style="background:${c}">${esc(t)}</div><table>`+items.map(it=>{ const s=d.ck[String(i++)]||{};
-        return `<tr><td style="width:62%"><span class="pcb">${s.on?"X":""}</span>${esc(it)}</td><td class="pnote">${s.on?esc(s.by)+" · "+fDT(s.at):""}${s.nt?"<br><b>"+esc(s.nt)+"</b>":""}</td></tr>`; }).join("")+"</table>"; });
+      const cella = (it,s) => `<td style="width:50%"><span class="pcb">${s.on?"X":""}</span>${esc(it)}${s.nt?` <i>${esc(s.nt)}</i>`:""}</td>`;
+      m.sez.forEach(([t,items])=>{ const cs = items.map(it=>cella(it, d.ck[String(i++)]||{}));
+        H += `<div class="psec" style="background:${c}">${esc(t)}</div><table>`;
+        for(let j=0;j<cs.length;j+=2) H += "<tr>"+cs[j]+(cs[j+1]||'<td style="width:50%"></td>')+"</tr>";
+        H += "</table>"; });
       H += `<div class="psec" style="background:${c}">${esc(m.note)}</div><div class="pval" style="padding:4px 6px;min-height:22mm">${esc(d.f.note||"")}</div>`;
     }
     if(m.k==="reg"){ const rs=d.rows.filter(r=>!r.del).sort((a,b)=>(a.dt||"").localeCompare(b.dt||"")||a.at-b.at);
       const extraRows = Math.max(0, 12-rs.length);
-      H += `<table><thead><tr><th style="width:7%">N°</th>${m.noDt?"":`<th style="width:13%">${esc(m.dtl||"Giorno mese ora")}</th>`}${m.col.map(([k,l])=>`<th>${esc(l)}</th>`).join("")}<th style="width:9%">Firma</th></tr></thead><tbody>
-        ${rs.map((r,i)=>`<tr><td>${i+1}</td>${m.noDt?"":`<td>${fDTL(r.dt)}</td>`}${m.col.map(([k,l,t])=>`<td class="pval">${esc(hv(r.v[k],t))}</td>`).join("")}<td class="pnote">${esc(r.by||"")}</td></tr>`).join("")}
-        ${Array.from({length:extraRows},(_,i)=>`<tr><td style="height:7mm">${rs.length+i+1}</td>${m.noDt?"":"<td></td>"}${m.col.map(()=>"<td></td>").join("")}<td></td></tr>`).join("")}</tbody></table>`;
+      H += `<table><thead><tr><th style="width:7%">N°</th>${m.noDt?"":`<th style="width:13%">${esc(m.dtl||"Giorno mese ora")}</th>`}${m.col.map(([k,l])=>`<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>
+        ${rs.map((r,i)=>`<tr><td>${i+1}</td>${m.noDt?"":`<td>${fDTL(r.dt)}</td>`}${m.col.map(([k,l,t])=>`<td class="pval">${esc(hv(r.v[k],t))}</td>`).join("")}</tr>`).join("")}
+        ${Array.from({length:extraRows},(_,i)=>`<tr><td style="height:7mm">${rs.length+i+1}</td>${m.noDt?"":"<td></td>"}${m.col.map(()=>"<td></td>").join("")}</tr>`).join("")}</tbody></table>`;
     }
     if(m.k==="form"){ let rows=[];
       const flush=()=>{ if(rows.length){ H += "<table>"+rows.join("")+"</table>"; rows=[]; } };
+      const extra = SOLO_APP[d.mod]||[], dopo = [];
       m.f.forEach(f=>{ const [k,l,t,o]=f;
+        if(extra.includes(k)){ const v=d.f[k]; if(v && (!Array.isArray(v)||v.length)) dopo.push(f); return; }
         if(k==="§"){ flush(); H += `<div class="psec" style="background:${c}">${esc(l)}</div>`; return; }
         const v = d.f[k];
         if(t==="foto"){ flush(); if(Array.isArray(v)&&v.length) H += `<div class="pph" style="padding:3px">${v.map(p=>`<img src="${p}">`).join("")}</div>`; return; }
@@ -1200,9 +1223,12 @@ function htmlStampa(ids){
           rows.push(`<tr><td class="hk" style="width:38%;white-space:normal">${esc(l)}</td><td>${opts.map(([val,lab])=>`<span style="white-space:nowrap;margin-right:9px"><span class="pcb">${a.includes(val)?"X":""}</span>${esc(lab)}</span>`).join(" ")}</td></tr>`); return; }
         rows.push(`<tr><td class="hk" style="width:38%;white-space:normal">${esc(l)}</td><td class="pval"${t==="ta"?' style="min-height:14mm;height:12mm"':""}>${esc(hv(v,t))}</td></tr>`);
       }); flush();
+      if(dopo.length){ H += `<div class="psec" style="background:${c}">Allegati</div>`;
+        dopo.forEach(([k,l,t])=>{ const v=d.f[k];
+          if(t==="foto") H += `<div class="pph" style="padding:3px">${v.map(p=>`<img src="${p}">`).join("")}</div>`;
+          else H += `<table><tr><td class="hk" style="width:38%;white-space:normal">${esc(l)}</td><td class="pval">${esc(hv(v,t))}</td></tr></table>`; }); }
     }
-    H += `<table class="pfoot"><tr><td>DCESTAB – SISTEMA DI GESTIONE OPERATIVA USAR</td><td>${d.mod}</td><td>${esc(m.t)}</td><td>RDC · UCC · SCC · MODULO</td><td>REV. 1.0 · 08/06/2021</td>
-      <td style="text-align:right">Foglio ${d.num} · agg. ${fDT(d.upd)} · ${esc(d.by)}</td></tr></table></div>`;
+    H += `<table class="pfoot"><tr><td>DCESTAB – SISTEMA DI GESTIONE OPERATIVA USAR</td><td>${d.mod}</td><td>${esc(m.t)}</td><td>RDC · UCC · SCC · MODULO</td><td>REV. 1.0</td><td style="text-align:right">08/06/2021</td></tr></table></div>`;
     return H; }).join("");
 }
 let LOGO_BASE = "";
@@ -1211,8 +1237,7 @@ function paginaPDF(ids){
   LOGO_BASE = location.href.split("#")[0].replace(/[^/]*$/,"");
   const body = htmlStampa(ids); LOGO_BASE = "";
   const css = [...document.querySelectorAll("style")].map(x=>x.textContent).join("\n").match(/#print [^{]+\{[^}]*\}/g).join("\n");
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:9mm}body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#000}'+css+'</style></head><body><div id="print">'+body+'</div><script>if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
-</body></html>';
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:9mm}body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#000}'+css+'<\/style><\/head><body><div id="print">'+body+'<\/div><\/body><\/html>';
 }
 function chunk(a,n){ const r=[]; for(let i=0;i<a.length;i+=n) r.push(a.slice(i,i+n)); return r; }
 
@@ -1241,9 +1266,24 @@ function openConv(target){
 /* ---------- INFO ---------- */
 function footer(){ return `<div class="foot">Ideata e realizzata da <b>Alessio Corvino</b><br>Iniziativa non ufficiale USAR M Sardegna · <button onclick="openInfo()">Info e avvertenze</button> · v${VERSIONE}</div>`; }
 function openInfo(){
-  sheet(`<h2>SGO USAR</h2><p>Sistema di Gestione Operativa USAR in digitale: i 19 moduli SGO (DCESTAB rev. 1.0) da compilare dal telefono, condividere con PCU/UCL/terzi e stampare in formato ufficiale.</p>
-    <div class="warn"><b>Iniziativa non ufficiale.</b> Strumento di supporto realizzato dal team USAR M Sardegna. Non sostituisce la documentazione ufficiale e le procedure del CNVVF.</div>
-    <p style="margin-top:12px">Ideata e realizzata da <b>VE Alessio Corvino</b> – Comando VVF Cagliari<br>Versione ${VERSIONE} ${DEMO?"· <b style='color:var(--amber)'>ANTEPRIMA</b>: i dati restano su questo dispositivo":""}</p>
+  sheet(`<img src="logo-sgo.png" style="display:block;width:90px;height:90px;margin:0 auto 8px"><h2 style="text-align:center">SGO USAR</h2>
+    <div class="warn"><b>Iniziativa non ufficiale.</b> Questa app è uno strumento di supporto realizzato dal personale del team USAR M Sardegna.
+    Non sostituisce le procedure, la documentazione e le disposizioni ufficiali del Corpo Nazionale dei Vigili del Fuoco.</div>
+    <h3 style="margin:14px 0 4px;font-size:15px">Cosa fa</h3>
+    <p>I 19 moduli del Sistema di Gestione Operativa USAR da compilare dal telefono, condividere con PCU, UCL e terzi tramite link o canale Telegram, e stampare in PDF nel formato ufficiale.</p>
+    <h3 style="margin:14px 0 4px;font-size:15px">Accesso</h3>
+    <p>• <b>Operatori USAR:</b> nome e PIN squadra. Il telefono ti ricorda per 30 giorni.<br>
+    • <b>Terzi (PCU, UCL, altri enti):</b> nessun PIN, aprono solo il modulo ricevuto col link (valido 7 giorni).<br>
+    • PIN dimenticato? Chiedi al referente.</p>
+    <h3 style="margin:14px 0 4px;font-size:15px">Modulistica</h3>
+    <p>Moduli SGO USAR – DCESTAB, rev. 1.0 del 08/06/2021.</p>
+    <h3 style="margin:14px 0 4px;font-size:15px">Crediti</h3>
+    <p><b>SGO USAR</b> è stata ideata, progettata e realizzata da <b>VE Alessio Corvino</b> – Comando VVF Cagliari, Team USAR M Sardegna,
+    per il personale del team. Loghi e marchi appartengono ai rispettivi titolari.</p>
+    <h3 style="margin:14px 0 4px;font-size:15px">Mettere l'icona sul telefono</h3>
+    <p>• <b>Android (Chrome):</b> menu ⋮ → <i>Aggiungi a schermata Home</i> → <i>Installa</i>.<br>
+    • <b>iPhone (Safari):</b> tasto Condividi → <i>Aggiungi alla schermata Home</i>.</p>
+    <p style="font-size:12.5px">Versione ${VERSIONE} · revisione del ${REVISIONE}${DEMO?" · <b style='color:var(--amber)'>ANTEPRIMA</b>: i dati restano su questo dispositivo":""}</p>
     ${ME?`<p>Collegato come <b>${esc(ME.nome)}</b>${ME.qual?" – "+esc(ME.qual):""}</p><button class="btn blk" onclick="esci()">Cambia utente</button>`:""}
     ${DEMO?`<button class="btn blk" style="margin-top:8px" onclick="resetDemo()">↺ Ripristina dati di esempio</button>`:""}
     <button class="btn blk" style="margin-top:8px" onclick="closeSheets()">CHIUDI</button>`);
