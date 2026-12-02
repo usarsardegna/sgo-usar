@@ -25,8 +25,11 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 main{flex:1;min-height:0;overflow-y:auto;width:100%;padding-bottom:120px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-.wrap{max-width:620px;margin:0 auto;padding:0 14px}
-@media (min-width:900px){ .wrap{max-width:980px} }
+.wrap{max-width:640px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-left)) 0 max(14px,env(safe-area-inset-right))}
+html{-webkit-text-size-adjust:100%}
+@media (min-width:900px){ .wrap{max-width:1100px;padding:0 24px} }
+@media (min-width:1600px){ .wrap{max-width:1360px} html{font-size:17px} }
+.narrow{max-width:520px;margin:0 auto}
 [hidden]{display:none!important}
 
 /* ===== INTESTAZIONE (come la suite) ===== */
@@ -63,8 +66,12 @@ h1.pg{font-size:21px;margin:16px 0 4px;letter-spacing:.3px}
 .btn.sm{padding:8px 12px;font-size:13px;border-radius:11px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1;min-width:130px}
-label.lb{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 5px;letter-spacing:.3px;text-transform:uppercase}
-.in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+label.lb{display:flex;align-items:center;gap:6px;min-height:22px;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 5px;letter-spacing:.3px;text-transform:uppercase}
+.in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;min-height:48px;-webkit-appearance:none;appearance:none}
+.in.up{text-transform:uppercase}.in.up::placeholder{text-transform:none}
+.gcap{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45}
+.gcap b{color:var(--amber);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.hint{font-size:12.5px;color:#9fc3ff;margin:-1px 0 6px;line-height:1.4}
 textarea.in{min-height:84px;resize:vertical;line-height:1.4}
 .in:focus{outline:2px solid var(--amber);border-color:transparent}
 .fld{margin-bottom:13px}
@@ -80,6 +87,35 @@ textarea.in{min-height:84px;resize:vertical;line-height:1.4}
 .seg button.on{background:var(--amber);color:#1b232e;border-color:var(--amber)}
 .seg.yn button.on.si{background:var(--green);border-color:var(--green);color:#fff}
 .seg.yn button.on.no{background:var(--red2);border-color:var(--red2);color:#fff}
+
+/* ===== SCHERMI GRANDI ===== */
+@media (min-width:900px){
+  .fx{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+  .fx>.sec,.fx>.full,.fx>#trSug,.fx>.suggest{grid-column:1/-1}
+  .ckwrap{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+  .ckwrap .sec{grid-column:1/-1}
+  .docw{max-width:1040px;margin:0 auto}
+  .kpi b{font-size:28px}
+  .actbar .wrap{max-width:720px}
+  .fab{right:max(18px,calc((100vw - 1100px)/2 + 24px))}
+  .sheet{max-width:640px}
+}
+@media (min-width:1200px){
+  .areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+  .areas .area{margin:0}
+  .areas .grid{grid-template-columns:1fr 1fr}
+  .evlist{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+}
+@media (min-width:1600px){ .areas .grid{grid-template-columns:1fr 1fr} .tile{min-height:86px} }
+
+/* ===== DIDASCALIE (mouse, penna) ===== */
+[data-tip]{position:relative}
+@media (hover:hover){
+  [data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);
+    background:#fff;color:#111;font:700 12px/1.3 system-ui,sans-serif;padding:6px 9px;border-radius:8px;white-space:nowrap;z-index:99;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.45);text-transform:none;letter-spacing:0}
+  [data-tip].tipd:hover::after{bottom:auto;top:calc(100% + 8px);left:auto;right:0;transform:none}
+  [data-tip].tipr:hover::after{left:0;transform:none}
+}
 
 /* tessere aree */
 .area{border-radius:var(--radius);padding:12px;margin-bottom:14px;border:1px solid var(--line);background:var(--panel)}
@@ -259,12 +295,12 @@ details.hd .bd{padding:0 14px 6px}
       <div class="l2">USAR M SARDEGNA · SGO</div>
     </div>
     <div class="hdr-btns">
-      <button class="hdr-btn" onclick="openConv()" aria-label="Convertitore coordinate">🌐</button>
-      <button class="hdr-btn" onclick="openInfo()" aria-label="Informazioni">ℹ️</button>
+      <button class="hdr-btn tipd" onclick="openConv()" aria-label="Convertitore coordinate" data-tip="Convertitore coordinate">🌐</button>
+      <button class="hdr-btn tipd" onclick="openInfo()" aria-label="Informazioni" data-tip="Info, crediti e avvertenze">ℹ️</button>
     </div>
   </div>
 </header>
-<div class="evbar" id="evbar" hidden><div class="wrap"><button class="back" onclick="goBack()">‹</button><span class="tt" id="evTitle"></span><span class="st" id="evStat"></span></div></div>
+<div class="evbar" id="evbar" hidden><div class="wrap"><button class="back tipr" onclick="goBack()" aria-label="Indietro" data-tip="Indietro">‹</button><span class="tt" id="evTitle"></span><span class="st tipd" id="evStat" data-tip="Stato del collegamento"></span></div></div>
 <main id="main"></main>
 <div id="bar"></div>
 <div id="print"></div>
@@ -532,7 +568,7 @@ const TESTATA = {
    Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
-const VERSIONE = "1.0";
+const VERSIONE = "1.1";
 const REVISIONE = "02/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
@@ -595,6 +631,14 @@ let LINK  = store.get("sgo.link");          // accesso ospite a un solo foglio {
 let DIRTY = store.get("sgo.dirty") || {};   // modifiche da inviare (anche offline)
 let SYNC  = store.get("sgo.sync")  || {};   // ultimo aggiornamento ricevuto per evento
 let NET = "ok", NUOVI = false;
+let NOMI  = store.get("sgo.nomi") || [];    // elenco personale dal foglio madre MO.USAR [{n,q,s}]
+const NOMI_DEMO = ["CORVINO ALESSIO|VE|CAGLIARI","ROSSI MARIO|CS|CAGLIARI","SERRA GIOVANNI|CS|CAGLIARI","MELIS PAOLA|VP|CAGLIARI","PIRAS ANTONIO|VE|SASSARI","FADDA LUCA|VF|NUORO","SANNA MARCO|VFC|ORISTANO","CONCU STEFANO|CR|CAGLIARI"].map(x=>{const[n,q,c]=x.split("|");return{n,q,s:c};});
+let CURMOD = null;   // modulo in compilazione (per suggerimenti sui campi)
+const CAMPI_NOME = {"*":["cnome","Z1","C1","compilatore"], "06":["resp"], "11":["nome"]};
+const CAMPI_NOUP = ["imail","C4","email"];   // e-mail: niente maiuscolo
+function isNome(k){ return (CAMPI_NOME["*"].includes(k) || (CAMPI_NOME[CURMOD]||[]).includes(k)); }
+function aggiornaDatalist(){ let dl=document.getElementById("dlNomi"); if(!dl){ dl=document.createElement("datalist"); dl.id="dlNomi"; document.body.appendChild(dl); }
+  const L = NOMI.length?NOMI:(DEMO?NOMI_DEMO:[]); dl.innerHTML = L.map(x=>`<option value="${esc(x.n)}">${esc(x.q||"")}</option>`).join(""); }
 
 /* ---------- navigazione ---------- */
 let NAV = [];          // pila di schermate
@@ -621,43 +665,62 @@ function render(){
   ({eventi:vEventi, evento:vEvento, modulo:vModulo, doc:vDoc, import:vImport})[v](main, ev);
 }
 
-/* ---------- ACCESSO ---------- */
+/* ---------- ACCESSO: PIN squadra → nome dall'elenco del personale ---------- */
+let LG = {fase:"pin", filtro:""};
 function vLogin(main){
-  main.innerHTML = `<div class="wrap" style="padding-top:22px">
-    <img src="logo-sgo.png" style="display:block;width:120px;height:120px;margin:0 auto;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))">
+  const L = NOMI.length?NOMI:(DEMO?NOMI_DEMO:[]);
+  const testa = `<img src="logo-sgo.png" style="display:block;width:120px;height:120px;margin:0 auto;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))">
     <h1 class="pg" style="text-align:center">SGO <span style="color:var(--red2)">USAR</span></h1>
-    <p class="sub" style="text-align:center">Sistema di Gestione Operativa · Moduli digitali</p>
-    <div class="card">
-      <div class="fld"><label class="lb">Nome e cognome</label><input class="in" id="lgN" placeholder="es. Rossi Mario" autocomplete="name"></div>
-      <div class="fld"><label class="lb">Qualifica / funzione</label><input class="in" id="lgQ" placeholder="es. Capo squadra, Logistica…"></div>
-      <div class="fld"><label class="lb">PIN squadra</label><input class="in" id="lgP" inputmode="numeric" placeholder="${DEMO?"in anteprima: 2026":"••••••"}" style="letter-spacing:3px"></div>
-      <button class="btn pri blk" onclick="doLogin()">ENTRA</button>
-      <p class="sub" style="margin:12px 0 0;font-size:12.5px">Il tuo nome viene scritto in automatico come compilatore e accanto a ogni cosa che aggiungi.</p>
-    </div>${footer()}</div>`;
+    <p class="sub" style="text-align:center">Sistema di Gestione Operativa · Moduli digitali</p>`;
+  if(LG.fase==="pin"){
+    main.innerHTML = `<div class="wrap" style="padding-top:22px"><div class="narrow">${testa}
+      <div class="card"><div class="fld"><label class="lb">PIN squadra</label><input class="in" id="lgP" type="password" inputmode="numeric" autocomplete="off" placeholder="${DEMO?"in anteprima: 2026":"••••••"}" style="letter-spacing:4px;font-size:20px;text-align:center"></div>
+      <button class="btn pri blk" onclick="lgPin()">AVANTI</button>
+      <p class="sub" style="margin:12px 0 0;font-size:12.5px">Dopo il PIN scegli il tuo nome dall'elenco del personale USAR.</p></div></div>${footer()}</div>`;
+    const i=$("#lgP"); i.focus(); i.onkeydown=e=>{ if(e.key==="Enter") lgPin(); };
+    return;
+  }
+  const f = LG.filtro.toUpperCase(), vis = L.filter(x=>!f || x.n.includes(f));
+  main.innerHTML = `<div class="wrap" style="padding-top:16px"><div class="narrow">
+    <h1 class="pg">Chi sei?</h1><p class="sub">Tocca il tuo nome. Verrà scritto come compilatore e accanto a ogni cosa che aggiungi.</p>
+    <input class="in up" id="lgF" placeholder="🔎 Cerca cognome…" value="${esc(LG.filtro)}" style="margin-bottom:10px">
+    <div id="lgL">${vis.map(x=>`<button class="li" onclick="lgNome(${esc(JSON.stringify(x))})"><span class="ic" style="--c:#324154;font-size:12px">${esc(x.q||"")}</span><span class="tx"><b>${esc(x.n)}</b><span>${esc(x.s||"")}</span></span></button>`).join("") || '<div class="empty">Nessun nome trovato</div>'}</div>
+    <button class="btn blk" style="margin-top:6px" onclick="lgAltro()">Il mio nome non c'è (personale aggregato)</button></div>${footer()}</div>`;
+  const i=$("#lgF"); i.oninput=()=>{ const p=i.selectionStart; LG.filtro=i.value; vLogin(main); const j=$("#lgF"); j.focus(); j.setSelectionRange(p,p); };
 }
-function doLogin(){
-  const n=$("#lgN").value.trim(), q=$("#lgQ").value.trim(), p=$("#lgP").value.trim();
-  if(!n) return toast("Scrivi il tuo nome");
-  if(DEMO){ if(p!=="2026") return toast("PIN non corretto (anteprima: 2026)"); ME={nome:n, qual:q, ruolo:"usar"}; store.set("sgo.me",ME); return go("eventi",{},true); }
+async function lgPin(){
+  const p=$("#lgP").value.trim(); if(!p) return toast("Scrivi il PIN");
+  if(DEMO){ if(p!=="2026") return toast("PIN non corretto (anteprima: 2026)"); LG.fase="nome"; return render(); }
   toast("Verifico il PIN…");
-  api("login",{pin:p, nome:n, qual:q}).then(r=>{
-    if(!r.ok) return toast(r.errore||"Accesso non riuscito");
+  try{ const r = await api("login",{pin:p}); if(!r.ok) return toast(r.errore||"PIN non corretto");
     TOKEN=r.token; store.set("sgo.tk",TOKEN); LINK=null; store.set("sgo.link",null);
-    ME={nome:n, qual:q, ruolo:"usar"}; store.set("sgo.me",ME); go("eventi",{},true); pullEventi();
-  }).catch(()=>toast("Nessuna rete: riprova quando c'è segnale"));
+    if(r.nomi && r.nomi.length){ NOMI=r.nomi; store.set("sgo.nomi",NOMI); }
+    if(!NOMI.length) return lgAltro();
+    LG.fase="nome"; render();
+  }catch(e){ toast("Nessuna rete: riprova quando c'è segnale"); }
 }
-function sigla(){ if(!ME) return ""; const p=ME.nome.split(/\s+/); return p.length>1 ? p[0]+" "+p[1][0]+"." : p[0]; }
+function lgNome(x){ ME={nome:x.n, qual:x.q||"", sede:x.s||"", ruolo:"usar"}; store.set("sgo.me",ME); LG={fase:"pin",filtro:""}; aggiornaDatalist(); go("eventi",{},true); pullEventi(); }
+function lgAltro(){
+  const o=sheet(`<h2>Personale aggregato</h2><p>Scrivi cognome e nome in STAMPATELLO.</p>
+    <div class="fld"><label class="lb">Cognome e nome</label><input class="in up" id="laN" placeholder="es. ROSSI MARIO"></div>
+    <div class="fld"><label class="lb">Qualifica / comando</label><input class="in up" id="laQ" placeholder="es. CS – COMANDO DI SASSARI"></div>
+    <button class="btn pri blk" id="laOk">ENTRA</button>`);
+  o.querySelectorAll(".up").forEach(maiuscolo);
+  o.querySelector("#laOk").onclick=()=>{ const n=$("#laN").value.trim().toUpperCase(); if(!n) return toast("Scrivi il tuo nome"); o.remove(); lgNome({n, q:$("#laQ").value.trim().toUpperCase()}); };
+}
+function maiuscolo(el){ el.addEventListener("input",()=>{ const p=el.selectionStart, v=el.value.toUpperCase(); if(v!==el.value){ el.value=v; try{ el.setSelectionRange(p,p); }catch(e){} } }); }
+function sigla(){ if(!ME) return ""; const p=ME.nome.trim().split(/\s+/); return p.length>1 ? p[0]+" "+p[1][0]+"." : p[0]; }
 
 /* ---------- EVENTI ---------- */
 function vEventi(main){
   const ev = DB.eventi.slice().sort((a,b)=>(a.stato==="chiuso")-(b.stato==="chiuso") || b.cr-a.cr);
   main.innerHTML = `<div class="wrap">
     <h1 class="pg">Eventi</h1><p class="sub">Ciao <b>${esc(ME.nome)}</b>. Apri un evento o creane uno nuovo: tutti i moduli si legano all'evento.</p>
-    ${ev.map(e=>{ const n=docsOf(e.id).length; return `<button class="li" onclick="go('evento',{ev:'${e.id}'})" style="--c:${e.stato==="chiuso"?"#4a5868":"var(--red)"}">
+    <div class="evlist">${ev.map(e=>{ const n=docsOf(e.id).length; return `<button class="li" onclick="go('evento',{ev:'${e.id}'})" style="--c:${e.stato==="chiuso"?"#4a5868":"var(--red)"}">
       <span class="ic">${e.tipo==="Esercitazione"?"ES":"IN"}</span><span class="tx"><b>${esc(e.nome)}</b>
-      <span>${esc(e.luogo||"")} · ${n} fogli · ${e.stato==="chiuso"?"chiuso":"aperto "+fDTL(e.inizio)}</span></span><span class="ar">›</span></button>`; }).join("") || '<div class="empty">Nessun evento</div>'}
-    <button class="btn pri blk" style="margin-top:8px" onclick="nuovoEvento()">＋ NUOVO EVENTO</button>
-    <button class="btn blk" style="margin-top:8px" onclick="incollaLink()">📥 HO RICEVUTO UN MODULO (incolla link)</button>
+      <span>${esc(e.luogo||"")} · ${n} fogli · ${e.stato==="chiuso"?"chiuso":"aperto "+fDTL(e.inizio)}</span></span><span class="ar">›</span></button>`; }).join("") || '<div class="empty">Nessun evento</div>'}</div>
+    <div class="narrow" style="margin:0"><button class="btn pri blk" style="margin-top:8px" onclick="nuovoEvento()">＋ NUOVO EVENTO</button>
+    <button class="btn blk" style="margin-top:8px" onclick="incollaLink()">📥 HO RICEVUTO UN MODULO (incolla link)</button></div>
     ${footer()}</div>`;
 }
 function nuovoEvento(e){
@@ -670,15 +733,17 @@ function nuovoEvento(e){
     <div class="row"><div class="fld"><label class="lb">Inizio periodo operativo</label><input class="in" type="datetime-local" id="neI" value="${esc(e.inizio)}"></div>
     <div class="fld"><label class="lb">Fine periodo operativo</label><input class="in" type="datetime-local" id="neF" value="${esc(e.fine)}"></div></div>
     <button class="btn pri blk" id="neOk">${e.id?"SALVA":"CREA EVENTO"}</button>`);
+  o.querySelectorAll(".in.up").forEach(maiuscolo);
   o.querySelector("#neOk").onclick = () => {
-    const x = {nome:$("#neN").value.trim(), tipo:(o.querySelector("#neT .on")||{}).textContent||"Intervento", luogo:$("#neL").value.trim(), area:$("#neA").value.trim(),
-      settore:$("#neS").value.trim(), squadra:$("#neQ").value.trim(), inizio:$("#neI").value, fine:$("#neF").value};
+    const U=(i)=>$(i).value.trim().toUpperCase();
+    const x = {nome:U("#neN"), tipo:(o.querySelector("#neT .on")||{}).textContent||"Intervento", luogo:U("#neL"), area:U("#neA"),
+      settore:U("#neS"), squadra:U("#neQ"), inizio:$("#neI").value, fine:$("#neF").value};
     if(!x.nome) return toast("Scrivi il nome dell'evento");
     if(e.id){ Object.assign(e,x); e.upd=now(); saveDB(); segna("EV:"+e.id); o.remove(); render(); return; }
     const ne = Object.assign({id:uid("EV-"), stato:"aperto", cr:now(), upd:now()}, x); DB.eventi.push(ne); saveDB(); segna("EV:"+ne.id); o.remove(); go("evento",{ev:ne.id});
   };
 }
-const fIn = (id,l,v,ph) => `<div class="fld"><label class="lb">${l}</label><input class="in" id="${id}" value="${esc(v||"")}" placeholder="${esc(ph||"")}"></div>`;
+const fIn = (id,l,v,ph) => `<div class="fld"><label class="lb">${l}</label><input class="in up" id="${id}" value="${esc(v||"")}" placeholder="${esc(ph||"")}"></div>`;
 function segOne(b){ b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); }
 
 /* ---------- EVENTO (indice a colori) ---------- */
@@ -692,13 +757,13 @@ function vEvento(main, ev){
     <h1 class="pg">${esc(ev.nome)}</h1>
     <p class="sub">${esc(ev.luogo||"")}${ev.area?" · Area "+esc(ev.area):""}${ev.settore?" · Settore "+esc(ev.settore):""} · ${esc(ev.squadra||"")}<br>
       Periodo: ${fDTL(ev.inizio)||"—"} → ${fDTL(ev.fine)||"—"} ${ev.stato==="chiuso"?'<span class="tag ok">CHIUSO</span>':""}</p>
-    <div class="kpi"><div><b>${rowsOf("07")}</b><span>VITTIME</span></div><div><b>${disp}</b><span>DISPERSI</span></div>
+    <div class="kpi" data-tip="Contati in automatico dai moduli 07, 09, 14-16 e 06"><div><b>${rowsOf("07")}</b><span>VITTIME</span></div><div><b>${disp}</b><span>DISPERSI</span></div>
       <div><b>${siti}</b><span>SITI</span></div><div><b>${rowsOf("06")}</b><span>DECISIONI</span></div></div>
-    ${["R","B","V"].map(a=>`<div class="area" style="border-color:${AREE[a].col}55">
+    <div class="areas">${["R","B","V"].map(a=>`<div class="area" style="border-color:${AREE[a].col}55">
       <div class="ah" style="color:${AREE[a].col}"><i style="background:${AREE[a].col}"></i>${AREE[a].nome}<span style="color:var(--muted);font-weight:700;letter-spacing:0;font-size:12px">· ${AREE[a].sub}</span></div>
       <div class="grid">${ORDINE[a].map(id=>{ const n=all.filter(d=>d.mod===id).length, m=M(id);
-        return `<button class="tile" style="--c:${AREE[a].col}" onclick="apriModulo('${ev.id}','${id}')">${n?`<span class="badge">${n}</span>`:""}
-          <div class="n">SGO ${id}</div><div class="t">${esc(m.s)}</div><div class="k">${{check:"Checklist",reg:"Registro",form:"Scheda"}[m.k]}</div></button>`; }).join("")}</div></div>`).join("")}
+        return `<button class="tile" style="--c:${AREE[a].col}" data-tip="${esc(m.t)}" onclick="apriModulo('${ev.id}','${id}')">${n?`<span class="badge">${n}</span>`:""}
+          <div class="n">SGO ${id}</div><div class="t">${esc(m.s)}</div><div class="k">${{check:"Checklist",reg:"Registro",form:"Scheda"}[m.k]}</div></button>`; }).join("")}</div></div>`).join("")}</div>
     <div class="card"><h3>📦 Evento</h3>
       <button class="btn blk" onclick="fascicolo('${ev.id}')">🖨️ FASCICOLO COMPLETO (tutti i moduli in un PDF)</button>
       <div class="row" style="margin-top:8px"><button class="btn sm" onclick="nuovoEvento(evById('${ev.id}'))">✏️ Modifica dati</button>
@@ -755,32 +820,32 @@ function touch(d, what){
 }
 function vDoc(main, ev){
   const d = docById(CUR.doc); if(!d) return goBack();
-  const m = M(d.mod), c = col(d.mod);
+  const m = M(d.mod), c = col(d.mod); CURMOD = d.mod; aggiornaDatalist();
   let body = "";
   if(m.k==="check") body = docCheck(d,m,c);
   if(m.k==="reg")   body = docReg(d,m,c);
   if(m.k==="form")  body = docForm(d,m,c);
-  main.innerHTML = `<div class="wrap" style="--c:${c}">
+  main.innerHTML = `<div class="wrap" style="--c:${c}"><div class="docw">
     <h1 class="pg"><span style="color:${c}">SGO ${d.mod}</span> · ${esc(m.s)} <span style="color:var(--muted);font-size:15px">· foglio ${d.num}</span></h1>
     <p class="sub">${d.ext?`<span class="tag ext">RICEVUTO DA ${esc(d.ext.da)}</span> `:""}Ultima modifica ${fDT(d.upd)} · ${esc(d.by)} · salvataggio automatico ✓</p>
     ${testata(d,m)}${body}
-    <button class="btn sm" style="margin-top:6px" onclick="storico('${d.id}')">🕓 Chi ha scritto cosa (${d.hist.length})</button>
-    ${footer()}</div>`;
+    <button class="btn sm" style="margin-top:6px" onclick="storico('${d.id}')" data-tip="Ogni modifica con nome e ora">🕓 Chi ha scritto cosa (${d.hist.length})</button>
+    ${footer()}</div></div>`;
   $("#bar").innerHTML = `<div class="actbar"><div class="wrap">
-    <button onclick="condividi('${d.id}')" class="pri"><b>${ME.ruolo==="ext"?"✅":"📤"}</b>${ME.ruolo==="ext"?"HO FINITO":"INVIA"}</button>
-    <button onclick="stampa(['${d.id}'])"><b>🖨️</b>PDF</button>
-    ${ME.ruolo==="ext"?"":`<button onclick="nuovoFoglio('${d.ev}','${d.mod}',docById('${d.id}'))"><b>⧉</b>DUPLICA</button>
-    <button onclick="go('modulo',{ev:'${d.ev}',mod:'${d.mod}'})"><b>🗂️</b>FOGLI</button>`}</div></div>`;
-  if(m.k==="reg") $("#bar").insertAdjacentHTML("beforeend", `<button class="fab" onclick="riga('${d.id}')">＋ RIGA</button>`);
+    <button onclick="condividi('${d.id}')" class="pri" data-tip="${ME.ruolo==="ext"?"Avvisa la squadra che hai finito":"Canale Telegram, Telegram, WhatsApp o link"}"><b>${ME.ruolo==="ext"?"✅":"📤"}</b>${ME.ruolo==="ext"?"HO FINITO":"INVIA"}</button>
+    <button onclick="stampa(['${d.id}'])" data-tip="PDF del modulo ufficiale"><b>🖨️</b>PDF</button>
+    ${ME.ruolo==="ext"?"":`<button onclick="nuovoFoglio('${d.ev}','${d.mod}',docById('${d.id}'))" data-tip="Nuovo foglio con gli stessi dati"><b>⧉</b>DUPLICA</button>
+    <button onclick="go('modulo',{ev:'${d.ev}',mod:'${d.mod}'})" data-tip="Tutti i fogli di questo modulo"><b>🗂️</b>FOGLI</button>`}</div></div>`;
+  if(m.k==="reg") $("#bar").insertAdjacentHTML("beforeend", `<button class="fab" onclick="riga('${d.id}')" data-tip="Nuova riga con numero, data e ora automatici">＋ RIGA</button>`);
   bindDoc(d, m);
 }
 function testata(d,m){
   const fs = TESTATA[m.h]; if(!fs) return "";
   const sm = [d.head.sito&&"Sito "+d.head.sito, d.head.compilatore].filter(Boolean).join(" · ");
-  const ext = m.extra ? `<div class="row">${m.extra.map(([k,l])=>`<div class="fld"><label class="lb">${l}</label><input class="in" data-f="${k}" value="${esc(d.f[k]||"")}"></div>`).join("")}</div>` : "";
+  const ext = m.extra ? `<div class="row">${m.extra.map(([k,l])=>`<div class="fld"><label class="lb">${l}</label><input class="in${CAMPI_NOUP.includes(k)?"":" up"}" data-f="${k}" value="${esc(d.f[k]||"")}"></div>`).join("")}</div>` : "";
   return `<details class="hd"${m.h==="N"?"":""}><summary>🧾 Testata <span class="sm">${esc(sm||"compilata dall'evento")}</span></summary><div class="bd">
     <div class="row">${fs.map(([k,l])=>{ const t = (k==="inizio"||k==="fine")?"datetime-local":"text";
-      return `<div class="fld"><label class="lb">${l}</label><input class="in" type="${t}" data-h="${k}" value="${esc(d.head[k]||"")}"></div>`; }).join("")}</div>${ext}
+      return `<div class="fld"><label class="lb">${l}</label><input class="in${t==="text"?" up":""}" type="${t}" data-h="${k}" value="${esc(d.head[k]||"")}"${k==="compilatore"?' list="dlNomi" autocomplete="off"':""}></div>`; }).join("")}</div>${ext}
     <p class="sub" style="font-size:12px">Evento, area, settore, squadra e periodo arrivano dall'evento: qui puoi cambiarli solo per questo foglio.</p></div></details>`;
 }
 
@@ -788,32 +853,48 @@ function testata(d,m){
 function docCheck(d,m,c){
   let i=0; const tot = m.sez.reduce((s,x)=>s+x[1].length,0), on = Object.values(d.ck).filter(x=>x.on).length;
   return `<div class="card"><div style="display:flex;font-weight:800;font-size:13.5px"><span>Completamento</span><span style="margin-left:auto;font-family:ui-monospace,monospace">${on}/${tot}</span></div>
-    <div class="prog"><i style="width:${Math.round(on/tot*100)}%"></i></div>
+    <div class="prog"><i style="width:${Math.round(on/tot*100)}%"></i></div><div class="ckwrap">
     ${m.sez.map(([t,items])=>`<div class="sec" style="--c:${c}">${esc(t)}</div>`+items.map(it=>{ const k=String(i++), s=d.ck[k]||{};
       return `<div class="ck ${s.on?"on":""}" onclick="spunta('${d.id}','${k}')"><span class="bx">${s.on?"✓":""}</span>
         <span class="lt">${esc(it)}${s.on?`<span class="who">✓ ${esc(s.by)} · ${fDT(s.at)}</span>`:""}${s.nt?`<span class="nt">📝 ${esc(s.nt)}</span>`:""}</span>
-        <button class="ed" onclick="event.stopPropagation();notaCk('${d.id}','${k}')">✎</button></div>`; }).join("")).join("")}
-  </div><div class="card"><div class="fld" style="margin:0"><label class="lb">${esc(m.note)}</label><textarea class="in" data-f="note">${esc(d.f.note||"")}</textarea></div></div>`;
+        <button class="ed" data-tip="Aggiungi una nota (es. delegata a…)" onclick="event.stopPropagation();notaCk('${d.id}','${k}')">✎</button></div>`; }).join("")).join("")}
+  </div></div><div class="card"><div class="fld" style="margin:0"><label class="lb">${esc(m.note)}</label><textarea class="in up" data-f="note">${esc(d.f.note||"")}</textarea></div></div>`;
 }
 function spunta(id,k){ const d=docById(id); const s=d.ck[k]||{}; d.ck[k] = s.on ? Object.assign(s,{on:0,at:now(),by:sigla()}) : Object.assign(s,{on:1,at:now(),by:sigla()});
   touch(d, s.on?"Spunta voce "+(+k+1):"Tolta spunta voce "+(+k+1)); render(); }
 function notaCk(id,k){ const d=docById(id); const s=d.ck[k]||{};
-  const o=sheet(`<h2>Nota sulla voce</h2><p>Es. "Delegata a CS Serra", "richiesto alle 14:20"…</p><textarea class="in" id="ntx">${esc(s.nt||"")}</textarea>
+  const o=sheet(`<h2>Nota sulla voce</h2><p>Es. "Delegata a CS Serra", "richiesto alle 14:20"…</p><textarea class="in up" id="ntx">${esc(s.nt||"")}</textarea>
     <button class="btn pri blk" style="margin-top:10px" id="ntOk">SALVA NOTA</button>`);
-  o.querySelector("#ntOk").onclick=()=>{ s.nt=$("#ntx").value.trim(); s.at=s.at||now(); d.ck[k]=s; touch(d,"Nota voce "+(+k+1)); o.remove(); render(); }; }
+  maiuscolo(o.querySelector("#ntx"));
+  o.querySelector("#ntOk").onclick=()=>{ s.nt=$("#ntx").value.trim().toUpperCase(); s.at=s.at||now(); d.ck[k]=s; touch(d,"Nota voce "+(+k+1)); o.remove(); render(); }; }
 
 /* registro */
+function importaPersonale(id){
+  const d=docById(id), ev=evById(d.ev), L=NOMI.length?NOMI:(DEMO?NOMI_DEMO:[]);
+  if(!L.length) return toast("Elenco del personale non disponibile: rientra con il PIN quando c'è rete");
+  const gia = new Set(d.rows.filter(r=>!r.del).map(r=>(r.v.cogn+" "+r.v.nome).trim()));
+  const o = sheet(`<h2>👥 Aggiungi dall'elenco</h2><p>Spunta il personale del modulo. Codice fiscale e telefono si completano a mano.</p>
+    <input class="in up" id="ipF" placeholder="🔎 Cerca cognome…" style="margin-bottom:8px">
+    <div id="ipL" style="max-height:48vh;overflow:auto">${L.map((x,i)=>`<label class="ck" data-n="${esc(x.n)}" style="cursor:pointer"><input type="checkbox" value="${i}" ${gia.has(x.n)?"checked disabled":""} style="width:24px;height:24px;margin:3px 4px 0 0"><span class="lt"><b>${esc(x.n)}</b><span class="who" style="color:var(--muted)">${esc([x.q,x.s].filter(Boolean).join(" · "))}${gia.has(x.n)?" · già inserito":""}</span></span></label>`).join("")}</div>
+    <button class="btn pri blk" style="margin-top:10px" id="ipOk">AGGIUNGI AL MANIFESTO</button>`);
+  const f=o.querySelector("#ipF"); maiuscolo(f); f.oninput=()=>o.querySelectorAll("#ipL label").forEach(l=>l.hidden=!l.dataset.n.includes(f.value.toUpperCase()));
+  o.querySelector("#ipOk").onclick=()=>{ let n=0;
+    o.querySelectorAll("#ipL input:checked:not(:disabled)").forEach(cb=>{ const x=L[+cb.value], p=x.n.split(/\s+/);
+      d.rows.push({id:uid("r"), at:now(), by:sigla(), dt:"", v:{mod:ev.squadra||"", com:x.s?"COMANDO DI "+x.s:"", qual:x.q||"", cogn:p[0], nome:p.slice(1).join(" "), cf:"", tel:""}}); n++; });
+    if(!n) return toast("Nessun nome scelto"); touch(d,"Aggiunti "+n+" dal personale"); o.remove(); render(); toast("👥 Aggiunti "+n); };
+}
 function docReg(d,m,c){
   const rs = d.rows.filter(r=>!r.del).slice().sort((a,b)=>(a.dt||"").localeCompare(b.dt||"") || a.at-b.at);
   const lab = Object.fromEntries(m.col.map(x=>[x[0],x[1]]));
-  return `<div class="card" style="padding:10px"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:2px 4px 10px">
+  return (d.mod==="20" && ME.ruolo!=="ext" ? `<button class="btn amb blk" style="margin-bottom:12px" onclick="importaPersonale('${d.id}')">👥 AGGIUNGI DALL'ELENCO DEL PERSONALE</button>` : "") +
+  `<div class="card" style="padding:10px"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:2px 4px 10px">
       <span>${rs.length} righe</span><span style="margin-left:auto;color:var(--muted);font-weight:600">tocca una riga per modificarla</span></div>
     ${rs.map((r,i)=>{ const vals = m.col.filter(([k])=>r.v[k]).map(([k,l,t])=>`${m.col.length>1?`<small>${esc(l)}</small>`:""}${esc(t==="dt"?fDTL(r.v[k]):r.v[k])}`).join("");
       return `<div class="rg" style="--c:${c}" onclick="riga('${d.id}','${r.id}')"><div class="rh"><span class="nn">${i+1}</span>${m.noDt?"":`<span class="tm">${fDTL(r.dt)}</span>`}<span class="by">${esc(r.by)}${r.ext?" · ext":""}</span></div>
         <div class="rv">${vals||'<span style="color:var(--muted)">—</span>'}</div></div>`; }).join("") || '<div class="empty">Ancora nessuna riga.<br>Premi <b>＋ RIGA</b>: numero, data e ora si mettono da soli.</div>'}</div>`;
 }
 function riga(id, rid){
-  const d=docById(id), m=M(d.mod), r = rid ? d.rows.find(x=>x.id===rid) : {id:uid("r"), dt:isoLocal(now()), v:{}};
+  const d=docById(id), m=M(d.mod), r = rid ? d.rows.find(x=>x.id===rid) : {id:uid("r"), dt:isoLocal(now()), v:{}}; CURMOD=d.mod;
   const o = sheet(`<h2>${rid?"Modifica riga":"Nuova riga"} · ${esc(m.s)}</h2>
     ${m.noDt?"":`<div class="fld"><label class="lb">${esc(m.dtl||"Giorno, mese, ora")}</label><div class="inrow"><input class="in" type="datetime-local" id="rwDt" value="${esc(r.dt)}"><button class="mini amb" onclick="document.getElementById('rwDt').value=isoLocal(now())">ORA</button></div></div>`}
     ${m.col.map(f=>campo(f, r.v[f[0]], "rw")).join("")}
@@ -835,8 +916,8 @@ function riga(id, rid){
 function docForm(d,m,c){
   let html = "", open = false;
   m.f.forEach(f=>{
-    if(f[0]==="§"){ if(open) html += "</div>"; html += `<div class="card"><div class="sec" style="--c:${c}">${esc(f[1])}</div>`; open = true; return; }
-    if(!open){ html += '<div class="card">'; open = true; }
+    if(f[0]==="§"){ if(open) html += "</div>"; html += `<div class="card fx"><div class="sec" style="--c:${c}">${esc(f[1])}</div>`; open = true; return; }
+    if(!open){ html += '<div class="card fx">'; open = true; }
     html += campo(f, d.f[f[0]], "f");
     if(f[0]==="F8" && m.triage) html += `<div id="trSug"></div>`;
   });
@@ -847,29 +928,50 @@ function docForm(d,m,c){
 
 /* ---------- CAMPI ---------- */
 function campo(f, v, ns){
-  const [k,l,t,o,g] = f, id = ns+"_"+k;
-  const help = g ? `<button class="help" type="button" onclick="guida(${esc(JSON.stringify(l))},${esc(JSON.stringify(g))})">?</button>` : "";
-  const L = `<label class="lb" for="${id}">${esc(l)}${help}</label>`;
+  const [k,l,t,o,g] = f, id = ns+"_"+k, ext = ME && ME.ruolo==="ext";
+  const help = g ? `<button class="help" type="button" data-tip="Come si compila" onclick="guida(${esc(JSON.stringify(l))},${esc(JSON.stringify(g))})">?</button>` : "";
+  const L = `<label class="lb" for="${id}">${esc(l)}${ext?"":help}</label>` + (ext && g ? `<div class="hint">💡 ${esc(g)}</div>` : "");
+  const up = CAMPI_NOUP.includes(k) ? "" : " up";
+  const ph = ext ? ' placeholder="IN STAMPATELLO"' : "";
+  const nomi = isNome(k) ? ' list="dlNomi" autocomplete="off"' : "";
+  const full = (t==="ta"||t==="foto"||t==="sk"||t==="rows"||t==="multi"||(t==="sel"&&o.length>4)) ? " full" : "";
   v = v==null ? "" : v;
+  const W = (x) => `<div class="fld${full}">${L}${x}</div>`;
   switch(t){
-    case "ta": return `<div class="fld">${L}<textarea class="in" id="${id}" data-f="${k}">${esc(v)}</textarea></div>`;
-    case "n":  return `<div class="fld">${L}<input class="in" id="${id}" data-f="${k}" inputmode="decimal" value="${esc(v)}"></div>`;
-    case "d":  return `<div class="fld">${L}<div class="inrow"><input class="in" type="date" id="${id}" data-f="${k}" value="${esc(v)}"><button class="mini" type="button" data-now="d" data-t="${id}">OGGI</button></div></div>`;
-    case "h":  return `<div class="fld">${L}<div class="inrow"><input class="in" type="time" id="${id}" data-f="${k}" value="${esc(v)}"><button class="mini" type="button" data-now="h" data-t="${id}">ORA</button></div></div>`;
-    case "dt": return `<div class="fld">${L}<div class="inrow"><input class="in" type="datetime-local" id="${id}" data-f="${k}" value="${esc(v)}"><button class="mini" type="button" data-now="dt" data-t="${id}">ORA</button></div></div>`;
-    case "yn": return `<div class="fld">${L}<div class="seg yn" data-f="${k}" data-k="yn"><button type="button" class="si ${v==="si"?"on":""}" data-v="si">SÌ</button><button type="button" class="no ${v==="no"?"on":""}" data-v="no">NO</button></div></div>`;
-    case "sel":return `<div class="fld">${L}<div class="seg" data-f="${k}" data-k="sel">${o.map(x=>`<button type="button" class="${v===x?"on":""}" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`;
-    case "multi": const a = Array.isArray(v)?v:[]; return `<div class="fld">${L}<div class="seg" data-f="${k}" data-k="multi">${o.map(x=>`<button type="button" class="${a.includes(x)?"on":""}" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`;
-    case "gps": return `<div class="fld">${L}<div class="inrow"><input class="in" id="${id}" data-f="${k}" value="${esc(v)}" placeholder="39.2171, 9.1135" inputmode="decimal">
-        <button class="mini amb" type="button" data-gps="${id}">📍</button><button class="mini" type="button" onclick="openConv('${id}')">🌐</button></div></div>`;
-    case "foto": const ph = Array.isArray(v)?v:[]; return `<div class="fld">${L}<div class="ph" data-foto="${k}">${ph.map((p,i)=>`<img src="${p}" data-i="${i}" title="Tocca per togliere">`).join("")}
-        <label class="add" style="display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:12px;width:96px;height:96px;font-size:26px;color:var(--muted)">📷<input type="file" accept="image/*" capture="environment" hidden data-fadd="${k}"></label></div></div>`;
-    case "sk": return `<div class="fld">${L}<div class="skbox"><canvas width="900" height="560" data-sk="${k}"></canvas></div>
-        <div class="row" style="margin-top:6px"><button class="btn sm" type="button" data-skclear="${k}">🧽 Cancella schizzo</button><span style="color:var(--muted);font-size:12px;align-self:center">Disegna col dito: ingressi, vittime, pericoli, nord…</span></div></div>`;
-    case "rows": const rr = Array.isArray(v)?v:[]; return `<div class="fld">${L}<div data-rows="${k}">${rr.map((r,i)=>`<div class="row" style="margin-bottom:6px">${o.map(([ck,cl])=>`<input class="in" placeholder="${esc(cl)}" data-ri="${i}" data-rc="${ck}" value="${esc(r[ck]||"")}">`).join("")}</div>`).join("")}</div>
-        <button class="btn sm" type="button" data-rowadd="${k}">＋ aggiungi squadra</button></div>`;
-    default:   return `<div class="fld">${L}<input class="in" id="${id}" data-f="${k}" value="${esc(v)}"></div>`;
+    case "ta": return W(`<textarea class="in${up}" id="${id}" data-f="${k}"${ph}>${esc(v)}</textarea>`);
+    case "n":  return W(`<input class="in" id="${id}" data-f="${k}" inputmode="decimal" value="${esc(v)}">`);
+    case "d":  return W(`<div class="inrow"><input class="in" type="date" id="${id}" data-f="${k}" value="${esc(v)}"><button class="mini" type="button" data-now="d" data-t="${id}" data-tip="Inserisci la data di oggi">OGGI</button></div>`);
+    case "h":  return W(`<div class="inrow"><input class="in" type="time" id="${id}" data-f="${k}" value="${esc(v)}"><button class="mini" type="button" data-now="h" data-t="${id}" data-tip="Inserisci l'ora attuale">ORA</button></div>`);
+    case "dt": return W(`<div class="inrow"><input class="in" type="datetime-local" id="${id}" data-f="${k}" value="${esc(v)}"><button class="mini" type="button" data-now="dt" data-t="${id}" data-tip="Inserisci data e ora attuali">ORA</button></div>`);
+    case "yn": return W(`<div class="seg yn" data-f="${k}" data-k="yn"><button type="button" class="si ${v==="si"?"on":""}" data-v="si">SÌ</button><button type="button" class="no ${v==="no"?"on":""}" data-v="no">NO</button></div>`);
+    case "sel":return W(`<div class="seg" data-f="${k}" data-k="sel">${o.map(x=>`<button type="button" class="${v===x?"on":""}" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>`);
+    case "multi": { const a = Array.isArray(v)?v:[]; return W(`<div class="seg" data-f="${k}" data-k="multi">${o.map(x=>`<button type="button" class="${a.includes(x)?"on":""}" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>`); }
+    case "gps": return W(`<div class="inrow"><input class="in" id="${id}" data-f="${k}" data-gcap="${id}_c" value="${esc(v)}" placeholder="39.21712, 9.11358" inputmode="decimal">
+        <button class="mini amb" type="button" data-gps="${id}" data-tip="Usa la mia posizione (GPS del telefono)">📍</button><button class="mini tipd" type="button" data-tip="Converti da gradi-minuti-secondi" onclick="openConv('${id}')">🌐</button></div>
+        <div class="gcap" id="${id}_c">${gcap(v)}</div>`);
+    case "foto": { const ph2 = Array.isArray(v)?v:[]; return W(`<div class="ph" data-foto="${k}">${ph2.map((p,i)=>`<img src="${p}" data-i="${i}" title="Tocca per togliere">`).join("")}
+        <label class="add tipr" data-tip="Scatta o allega una foto" style="display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:12px;width:96px;height:96px;font-size:26px;color:var(--muted);cursor:pointer">📷<input type="file" accept="image/*" capture="environment" hidden data-fadd="${k}"></label></div>`); }
+    case "sk": return W(`<div class="skbox"><canvas width="900" height="560" data-sk="${k}"></canvas></div>
+        <div class="row" style="margin-top:6px"><button class="btn sm" type="button" data-skclear="${k}">🧽 Cancella schizzo</button><span style="color:var(--muted);font-size:12px;align-self:center">Disegna col dito, la penna o il mouse: ingressi, vittime, pericoli, nord…</span></div>`);
+    case "rows": { const rr = Array.isArray(v)?v:[]; return W(`<div data-rows="${k}">${rr.map((r,i)=>`<div class="row" style="margin-bottom:6px">${o.map(([ck,cl])=>`<input class="in up" placeholder="${esc(cl)}" data-ri="${i}" data-rc="${ck}" value="${esc(r[ck]||"")}">`).join("")}</div>`).join("")}</div>
+        <button class="btn sm" type="button" data-rowadd="${k}">＋ aggiungi squadra</button>`); }
+    default:   return W(`<input class="in${up}" id="${id}" data-f="${k}" value="${esc(v)}"${nomi}${ph}>`);
   }
+}
+/* didascalia sotto le coordinate: formato e conversione INSARAG */
+function parseLL(v){
+  v = String(v||"").trim(); if(!v) return null;
+  let p = v.split(/\s*[;\s]\s*|,\s+/).filter(Boolean);
+  if(p.length!==2){ const c=v.split(","); if(c.length===2) p=c; else if(c.length===4) p=[c[0]+"."+c[1], c[2]+"."+c[3]]; else return null; }
+  const n = p.map(x=>parseFloat(x.replace(",",".").replace(/[^\d.\-]/g,"")));
+  return n.some(isNaN) ? null : n;
+}
+function gcap(v){
+  const ll = parseLL(v), m = ll ? [0, ll[0], ll[1]] : null;
+  if(!m) return "Gradi decimali WGS84, es. <b>39.21712, 9.11358</b> · 📍 posizione del telefono · 🌐 converti da DMS";
+  const la=+m[1], lo=+m[2]; if(Math.abs(la)>90||Math.abs(lo)>180) return "⚠️ Coordinate fuori scala: controlla latitudine (±90) e longitudine (±180)";
+  const ddm=(x,p,n)=>{ const a=Math.abs(x), g=Math.floor(a); return g+"° "+((a-g)*60).toFixed(3)+"' "+(x>=0?p:n); };
+  return "INSARAG (DDM): <b>"+ddm(la,"N","S")+" · "+ddm(lo,"E","W")+"</b>";
 }
 /* collega i campi: target = oggetto dove scrivere, onCh = salvataggio */
 function bindFields(root, target, onCh, ns){
@@ -881,6 +983,8 @@ function bindFields(root, target, onCh, ns){
         onCh(k); });
     } else el.addEventListener("input", ()=>{ target[el.dataset.f]=el.value; onCh(el.dataset.f); });
   });
+  root.querySelectorAll(".in.up").forEach(maiuscolo);
+  root.querySelectorAll("[data-gcap]").forEach(el=>el.addEventListener("input",()=>{ const c=document.getElementById(el.dataset.gcap); if(c) c.innerHTML=gcap(el.value); }));
   root.querySelectorAll("[data-now]").forEach(b=>b.onclick=()=>{ const i=document.getElementById(b.dataset.t), s=isoLocal(now());
     i.value = b.dataset.now==="d"?s.slice(0,10):b.dataset.now==="h"?s.slice(11):s; i.dispatchEvent(new Event("input")); });
   root.querySelectorAll("[data-gps]").forEach(b=>b.onclick=()=>{ const i=document.getElementById(b.dataset.gps);
@@ -1047,6 +1151,10 @@ async function invia(fine){
   }catch(e){ /* senza rete: riprovo più tardi */ }
   store.set("sgo.dirty",DIRTY); saveDB(); pushing=false; statoRete();
 }
+async function aggiornaNomi(){   // l'elenco del personale si aggiorna da solo a ogni apertura
+  if(DEMO || !TOKEN) return;
+  try{ const r = await api("nomi"); if(r.ok && r.nomi && r.nomi.length){ NOMI=r.nomi; store.set("sgo.nomi",NOMI); aggiornaDatalist(); } }catch(e){}
+}
 async function pullEventi(){
   if(DEMO || !TOKEN) return;
   try{ const r = await api("eventi"); if(!r.ok) return; let ch=false;
@@ -1074,14 +1182,15 @@ document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && !DEMO
 
 /* ---------- OSPITE (PCU, UCL, terzi) da link #d=…&k=… ---------- */
 function vOspite(main){
-  main.innerHTML = `<div class="wrap" style="padding-top:18px">
+  main.innerHTML = `<div class="wrap" style="padding-top:18px"><div class="narrow">
     <img src="logo-sgo.png" style="display:block;width:110px;height:110px;margin:0 auto;object-fit:contain">
     <h1 class="pg" style="text-align:center">Modulo SGO da compilare</h1>
-    <p class="sub" style="text-align:center">La squadra USAR M Sardegna ti ha inviato un modulo.<br>Scrivi chi sei: il tuo nome resterà accanto a quello che aggiungi.</p>
+    <p class="sub" style="text-align:center">La squadra USAR M Sardegna ti ha inviato un modulo.<br>Scrivi chi sei, in STAMPATELLO: il tuo nome resterà accanto a quello che aggiungi.<br>Sotto ogni campo trovi 💡 cosa scrivere.</p>
     <div class="card">${fIn("gsN","Nome e cognome",ME&&ME.nome)}${fIn("gsQ","Ente / funzione",ME&&ME.qual,"es. PCU, UCL, Polizia Locale, 118…")}
-    <button class="btn pri blk" id="gsOk">APRI IL MODULO</button></div>${footer()}</div>`;
+    <button class="btn pri blk" id="gsOk">APRI IL MODULO</button></div></div>${footer()}</div>`;
+  main.querySelectorAll(".in.up").forEach(maiuscolo);
   $("#gsOk").onclick = async()=>{ const n=$("#gsN").value.trim(); if(!n) return toast("Scrivi il tuo nome");
-    ME={nome:n, qual:$("#gsQ").value.trim(), ruolo:"ext"}; store.set("sgo.me",ME); toast("Apro il modulo…");
+    ME={nome:n.toUpperCase(), qual:$("#gsQ").value.trim().toUpperCase(), ruolo:"ext"}; store.set("sgo.me",ME); toast("Apro il modulo…");
     try{ const r = await api("doc",{docId:LINK.doc}); if(!r.ok||!r.doc) return toast(r.errore||"Modulo non trovato");
       const d=r.doc, ld=docById(d.id); if(ld) unisci(ld,d,null); else DB.docs.push(d);
       if(!evById(d.ev)) DB.eventi.push({id:d.ev, nome:d.head.evento||"Evento", stato:"aperto", cr:now(), area:d.head.area, settore:d.head.settore, squadra:d.head.squadra});
@@ -1259,7 +1368,7 @@ function openConv(target){
     o.querySelector("#oDMS").textContent = dms(la,"N","S")+" / "+dms(lo,"E","W"); };
   ["cvLa","cvLo"].forEach(i=>o.querySelector("#"+i).oninput=()=>out(num("cvLa"),num("cvLo")));
   ["a1","a2","a3","b1","b2","b3"].forEach(i=>o.querySelector("#"+i).oninput=()=>{ const g=(x)=>num(x)||0; out(g("a1")+g("a2")/60+g("a3")/3600, g("b1")+g("b2")/60+g("b3")/3600); });
-  if(target){ const cur = (document.getElementById(target).value||"").split(/[,;\s]+/).map(x=>parseFloat(x)); if(cur.length>=2&&!isNaN(cur[0])){ o.querySelector("#cvLa").value=cur[0]; o.querySelector("#cvLo").value=cur[1]; out(cur[0],cur[1]); }
+  if(target){ const cur = parseLL(document.getElementById(target).value)||[]; if(cur.length===2){ o.querySelector("#cvLa").value=cur[0]; o.querySelector("#cvLo").value=cur[1]; out(cur[0],cur[1]); }
     o.querySelector("#cvUse").onclick=()=>{ if(!LL) return toast("Inserisci le coordinate"); const i=document.getElementById(target); i.value=LL[0].toFixed(5)+", "+LL[1].toFixed(5); i.dispatchEvent(new Event("input")); o.remove(); }; }
 }
 
@@ -1288,8 +1397,17 @@ function openInfo(){
     ${DEMO?`<button class="btn blk" style="margin-top:8px" onclick="resetDemo()">↺ Ripristina dati di esempio</button>`:""}
     <button class="btn blk" style="margin-top:8px" onclick="closeSheets()">CHIUDI</button>`);
 }
-function esci(){ ME=null; store.set("sgo.me",null); TOKEN=null; store.set("sgo.tk",null); LINK=null; store.set("sgo.link",null); closeSheets(); NAV=[]; CUR={v:"eventi"}; render(); }
+function esci(){ LG={fase:"pin",filtro:""}; ME=null; store.set("sgo.me",null); TOKEN=null; store.set("sgo.tk",null); LINK=null; store.set("sgo.link",null); closeSheets(); NAV=[]; CUR={v:"eventi"}; render(); }
 function resetDemo(){ ask("Cancellare i dati di prova e ripristinare l'esempio?",()=>{ DB=demoSeed(); saveDB(); closeSheets(); NAV=[]; CUR={v:"eventi"}; render(); }); }
+
+/* ---------- DIDASCALIE su touch: pressione lunga ---------- */
+(()=>{ let t=null, el=null, mangia=false;
+  document.addEventListener("pointerdown", e=>{ if(e.pointerType==="mouse") return; el=e.target.closest("[data-tip]"); if(!el) return;
+    t=setTimeout(()=>{ toast("ℹ️ "+el.dataset.tip); mangia=true; if(navigator.vibrate) navigator.vibrate(15); }, 550); }, {passive:true});
+  ["pointerup","pointercancel","pointermove"].forEach(n=>document.addEventListener(n, e=>{ if(n==="pointermove" && Math.abs(e.movementX)+Math.abs(e.movementY)<4) return; clearTimeout(t); }, {passive:true}));
+  document.addEventListener("click", e=>{ if(mangia){ mangia=false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener("contextmenu", e=>{ if(e.target.closest("[data-tip]") && e.pointerType!=="mouse") e.preventDefault(); });
+})();
 
 /* ---------- AVVIO ---------- */
 window.addEventListener("hashchange", ()=>{ leggiLinkOspite() || leggiHash(); });
@@ -1297,7 +1415,7 @@ window.addEventListener("hashchange", ()=>{ leggiLinkOspite() || leggiHash(); })
   if(leggiLinkOspite()) return;
   if(await leggiHash()) return;
   if(ME && ME.ruolo==="ext" && LINK && docById(LINK.doc)){ const d=docById(LINK.doc); CUR={v:"doc",ev:d.ev,doc:d.id}; return render(); }
-  CUR={v:"eventi"}; render(); pullEventi(); invia();
+  aggiornaDatalist(); CUR={v:"eventi"}; render(); pullEventi(); invia(); aggiornaNomi();
 })();
 </script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
