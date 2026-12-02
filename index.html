@@ -207,7 +207,7 @@ details.hd .bd{padding:0 14px 6px}
 .foot{text-align:center;color:var(--muted);font-size:12px;padding:18px 0 10px;line-height:1.6}
 .foot button{background:none;border:none;color:var(--amber);text-decoration:underline;padding:0;font-size:12px}
 .warn{background:rgba(242,169,0,.1);border:1px solid rgba(242,169,0,.5);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;color:#f6d27a}
-.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
 .hist{font-size:12.5px;border-bottom:1px solid var(--line);padding:8px 0;color:var(--muted)}
 .hist b{color:var(--text)}
 
@@ -295,12 +295,13 @@ details.hd .bd{padding:0 14px 6px}
       <div class="l2">USAR M SARDEGNA · SGO</div>
     </div>
     <div class="hdr-btns">
+      <button class="hdr-btn tipd" id="btnHome" onclick="vaiHome()" aria-label="Home" data-tip="Home: elenco eventi">🏠</button>
       <button class="hdr-btn tipd" onclick="openConv()" aria-label="Convertitore coordinate" data-tip="Convertitore coordinate">🌐</button>
       <button class="hdr-btn tipd" onclick="openInfo()" aria-label="Informazioni" data-tip="Info, crediti e avvertenze">ℹ️</button>
     </div>
   </div>
 </header>
-<div class="evbar" id="evbar" hidden><div class="wrap"><button class="back tipr" onclick="goBack()" aria-label="Indietro" data-tip="Indietro">‹</button><span class="tt" id="evTitle"></span><span class="st tipd" id="evStat" data-tip="Stato del collegamento"></span></div></div>
+<div class="evbar" id="evbar" hidden><div class="wrap"><button class="back tipr" onclick="goBack()" aria-label="Indietro" data-tip="Indietro">‹</button><span class="tt" id="evTitle" onclick="vaiEvento()" style="cursor:pointer" data-tip="Torna alla pagina dell'evento"></span><span class="st tipd" id="evStat" data-tip="Stato del collegamento"></span></div></div>
 <main id="main"></main>
 <div id="bar"></div>
 <div id="print"></div>
@@ -568,7 +569,7 @@ const TESTATA = {
    Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
-const VERSIONE = "1.1";
+const VERSIONE = "1.2";
 const REVISIONE = "02/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
@@ -644,6 +645,8 @@ function aggiornaDatalist(){ let dl=document.getElementById("dlNomi"); if(!dl){ 
 let NAV = [];          // pila di schermate
 let CUR = null;        // schermata attuale {v, ...}
 function go(v, p, replace){ if(CUR && !replace) NAV.push(CUR); CUR = Object.assign({v}, p||{}); render(); $("#main").scrollTop=0; }
+function vaiHome(){ if(ME && ME.ruolo==="ext") return; NAV=[]; go("eventi",{},true); }
+function vaiEvento(){ if(!CUR || !CUR.ev || (ME && ME.ruolo==="ext")) return; NAV=[{v:"eventi"}]; go("evento",{ev:CUR.ev},true); }
 function goBack(){ CUR = NAV.pop() || {v:"eventi"}; render(); }
 function evById(id){ return DB.eventi.find(e=>e.id===id); }
 function docById(id){ return DB.docs.find(d=>d.id===id); }
@@ -659,6 +662,7 @@ function render(){
   const ev = CUR.ev ? evById(CUR.ev) : null;
   $("#evbar").hidden = !(ev && v!=="eventi");
   if(ev){ $("#evTitle").textContent = ev.nome; statoRete(); }
+  const hb=$("#btnHome"); if(hb) hb.hidden = !ME || ME.ruolo==="ext" || v==="eventi";
   if(v==="ospite") return vOspite(main);
   if(!ME && v!=="import") return vLogin(main);
   if(ME && ME.ruolo==="ext" && LINK && !["doc","import"].includes(v)) { CUR={v:"doc", ev:(docById(LINK.doc)||{}).ev, doc:LINK.doc}; if(!CUR.ev) return vOspite(main); }
@@ -719,7 +723,7 @@ function vEventi(main){
     <div class="evlist">${ev.map(e=>{ const n=docsOf(e.id).length; return `<button class="li" onclick="go('evento',{ev:'${e.id}'})" style="--c:${e.stato==="chiuso"?"#4a5868":"var(--red)"}">
       <span class="ic">${e.tipo==="Esercitazione"?"ES":"IN"}</span><span class="tx"><b>${esc(e.nome)}</b>
       <span>${esc(e.luogo||"")} · ${n} fogli · ${e.stato==="chiuso"?"chiuso":"aperto "+fDTL(e.inizio)}</span></span><span class="ar">›</span></button>`; }).join("") || '<div class="empty">Nessun evento</div>'}</div>
-    <div class="narrow" style="margin:0"><button class="btn pri blk" style="margin-top:8px" onclick="nuovoEvento()">＋ NUOVO EVENTO</button>
+    <div class="narrow"><button class="btn pri blk" style="margin-top:8px" onclick="nuovoEvento()">＋ NUOVO EVENTO</button>
     <button class="btn blk" style="margin-top:8px" onclick="incollaLink()">📥 HO RICEVUTO UN MODULO (incolla link)</button></div>
     ${footer()}</div>`;
 }
