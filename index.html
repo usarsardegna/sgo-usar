@@ -88,6 +88,17 @@ textarea.in{min-height:84px;resize:vertical;line-height:1.4}
 .seg.yn button.on.si{background:var(--green);border-color:var(--green);color:#fff}
 .seg.yn button.on.no{background:var(--red2);border-color:var(--red2);color:#fff}
 
+/* ===== BOZZE DA FOTO ===== */
+.fld.dubbio .in,.fld.dubbio .seg{outline:2px solid var(--amber);outline-offset:2px;border-radius:12px}
+.fld.dubbio .lb::after{content:"⚠️ DA CONTROLLARE";color:var(--amber);font-size:10.5px;margin-left:4px}
+.rg.dubbio{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.bozza{background:rgba(242,169,0,.12);border:2px solid var(--amber);border-radius:var(--radius);padding:13px;margin-bottom:12px}
+.bozza b{color:var(--amber)}
+.bozza .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.bozza .thumbs img{width:74px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+.verbox{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(242,169,0,.12);border:2px solid var(--amber);border-radius:14px;padding:12px;margin-bottom:12px;font-weight:800}
+.verbox .n{background:var(--amber);color:#1b232e;border-radius:10px;padding:3px 9px;font-family:ui-monospace,monospace}
+
 /* ===== SCHERMI GRANDI ===== */
 @media (min-width:900px){
   .fx{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
@@ -569,7 +580,7 @@ const TESTATA = {
    Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
-const VERSIONE = "1.2";
+const VERSIONE = "1.3";
 const REVISIONE = "02/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
@@ -634,7 +645,7 @@ let SYNC  = store.get("sgo.sync")  || {};   // ultimo aggiornamento ricevuto per
 let NET = "ok", NUOVI = false;
 let NOMI  = store.get("sgo.nomi") || [];    // elenco personale dal foglio madre MO.USAR [{n,q,s}]
 const NOMI_DEMO = ["CORVINO ALESSIO|VE|CAGLIARI","ROSSI MARIO|CS|CAGLIARI","SERRA GIOVANNI|CS|CAGLIARI","MELIS PAOLA|VP|CAGLIARI","PIRAS ANTONIO|VE|SASSARI","FADDA LUCA|VF|NUORO","SANNA MARCO|VFC|ORISTANO","CONCU STEFANO|CR|CAGLIARI"].map(x=>{const[n,q,c]=x.split("|");return{n,q,s:c};});
-let CURMOD = null;   // modulo in compilazione (per suggerimenti sui campi)
+let CURMOD = null, CURDUBBI = new Set(), VERIF = null;   // modulo in compilazione (per suggerimenti sui campi)
 const CAMPI_NOME = {"*":["cnome","Z1","C1","compilatore"], "06":["resp"], "11":["nome"]};
 const CAMPI_NOUP = ["imail","C4","email"];   // e-mail: niente maiuscolo
 function isNome(k){ return (CAMPI_NOME["*"].includes(k) || (CAMPI_NOME[CURMOD]||[]).includes(k)); }
@@ -666,7 +677,7 @@ function render(){
   if(v==="ospite") return vOspite(main);
   if(!ME && v!=="import") return vLogin(main);
   if(ME && ME.ruolo==="ext" && LINK && !["doc","import"].includes(v)) { CUR={v:"doc", ev:(docById(LINK.doc)||{}).ev, doc:LINK.doc}; if(!CUR.ev) return vOspite(main); }
-  ({eventi:vEventi, evento:vEvento, modulo:vModulo, doc:vDoc, import:vImport})[v](main, ev);
+  ({eventi:vEventi, evento:vEvento, modulo:vModulo, doc:vDoc, import:vImport, verifiche:vVerifiche})[v](main, ev);
 }
 
 /* ---------- ACCESSO: PIN squadra → nome dall'elenco del personale ---------- */
@@ -753,14 +764,16 @@ function segOne(b){ b.parentNode.querySelectorAll("button").forEach(x=>x.classLi
 /* ---------- EVENTO (indice a colori) ---------- */
 function vEvento(main, ev){
   if(!DEMO && CUR._p!==ev.id){ CUR._p=ev.id; pullDocs(ev.id); }
+  caricaVerifiche();
   const all = docsOf(ev.id);
   const rowsOf = (m) => all.filter(d=>d.mod===m).reduce((s,d)=>s+d.rows.filter(r=>!r.del).length,0);
   const disp = all.filter(d=>d.mod==="09" && d.f.rinv!=="si").length;
   const siti = new Set(all.filter(d=>["14","15","16"].includes(d.mod)).map(d=>d.f.E1).filter(Boolean)).size;
   main.innerHTML = `<div class="wrap">
     <h1 class="pg">${esc(ev.nome)}</h1>
-    <p class="sub">${esc(ev.luogo||"")}${ev.area?" · Area "+esc(ev.area):""}${ev.settore?" · Settore "+esc(ev.settore):""} · ${esc(ev.squadra||"")}<br>
+    <p class="sub">${[ev.luogo, ev.area&&"Area "+ev.area, ev.settore&&"Settore "+ev.settore, ev.squadra].filter(Boolean).map(esc).join(" · ")}<br>
       Periodo: ${fDTL(ev.inizio)||"—"} → ${fDTL(ev.fine)||"—"} ${ev.stato==="chiuso"?'<span class="tag ok">CHIUSO</span>':""}</p>
+    <div id="verBox">${boxVerifica(ev.id)}</div>
     <div class="kpi" data-tip="Contati in automatico dai moduli 07, 09, 14-16 e 06"><div><b>${rowsOf("07")}</b><span>VITTIME</span></div><div><b>${disp}</b><span>DISPERSI</span></div>
       <div><b>${siti}</b><span>SITI</span></div><div><b>${rowsOf("06")}</b><span>DECISIONI</span></div></div>
     <div class="areas">${["R","B","V"].map(a=>`<div class="area" style="border-color:${AREE[a].col}55">
@@ -788,8 +801,9 @@ function vModulo(main, ev){
   main.innerHTML = `<div class="wrap">
     <h1 class="pg"><span style="color:${c}">SGO ${mod}</span> · ${esc(m.s)}</h1>
     <p class="sub">${esc(m.desc || (m.k==="reg"?"Un foglio per periodo operativo: le righe si aggiungono senza limiti, il PDF crea le pagine da solo.":"Un foglio per periodo operativo o per funzione."))}</p>
+    <button class="btn blk" style="margin-bottom:10px" onclick="leggiDaFoto('${ev.id}','${mod}')">📷 LEGGI DA FOTO / SCANSIONE (modulo scritto a mano)</button>
     ${ds.map(d=>`<button class="li" style="--c:${c}" onclick="go('doc',{ev:'${ev.id}',doc:'${d.id}'})"><span class="ic">${d.num}</span>
-      <span class="tx"><b>${esc(titoloDoc(d))}</b><span>agg. ${fDT(d.upd)} · ${esc(d.by||"")}${d.ext?` <span class="tag ext">DA ${esc(d.ext.da)}</span>`:""}</span></span><span class="ar">›</span></button>`).join("")}
+      <span class="tx"><b>${d.bozza?"⚠️ ":""}${esc(titoloDoc(d))}</b><span>${d.bozza?"<b style='color:var(--amber)'>BOZZA DA VERIFICARE</b> · ":""}agg. ${fDT(d.upd)} · ${esc(d.by||"")}${d.ext?` <span class="tag ext">DA ${esc(d.ext.da)}</span>`:""}</span></span><span class="ar">›</span></button>`).join("")}
     ${footer()}</div>`;
   $("#bar").innerHTML = `<button class="fab" onclick="nuovoFoglio('${ev.id}','${mod}')">＋ NUOVO FOGLIO</button>`;
 }
@@ -825,6 +839,7 @@ function touch(d, what){
 function vDoc(main, ev){
   const d = docById(CUR.doc); if(!d) return goBack();
   const m = M(d.mod), c = col(d.mod); CURMOD = d.mod; aggiornaDatalist();
+  CURDUBBI = new Set(d.bozza ? (d.bozza.dubbi||[]) : []);
   let body = "";
   if(m.k==="check") body = docCheck(d,m,c);
   if(m.k==="reg")   body = docReg(d,m,c);
@@ -832,6 +847,7 @@ function vDoc(main, ev){
   main.innerHTML = `<div class="wrap" style="--c:${c}"><div class="docw">
     <h1 class="pg"><span style="color:${c}">SGO ${d.mod}</span> · ${esc(m.s)} <span style="color:var(--muted);font-size:15px">· foglio ${d.num}</span></h1>
     <p class="sub">${d.ext?`<span class="tag ext">RICEVUTO DA ${esc(d.ext.da)}</span> `:""}Ultima modifica ${fDT(d.upd)} · ${esc(d.by)} · salvataggio automatico ✓</p>
+    ${d.bozza ? bannerBozza(d) : (ME.ruolo!=="ext" ? `<button class="btn sm" style="margin-bottom:10px" data-tip="Leggi un modulo scritto a mano e aggiungilo qui" onclick="leggiDaFoto('${d.ev}','${d.mod}','${d.id}')">📷 Da foto / scansione</button>` : "")}
     ${testata(d,m)}${body}
     <button class="btn sm" style="margin-top:6px" onclick="storico('${d.id}')" data-tip="Ogni modifica con nome e ora">🕓 Chi ha scritto cosa (${d.hist.length})</button>
     ${footer()}</div></div>`;
@@ -840,6 +856,7 @@ function vDoc(main, ev){
     <button onclick="stampa(['${d.id}'])" data-tip="PDF del modulo ufficiale"><b>🖨️</b>PDF</button>
     ${ME.ruolo==="ext"?"":`<button onclick="nuovoFoglio('${d.ev}','${d.mod}',docById('${d.id}'))" data-tip="Nuovo foglio con gli stessi dati"><b>⧉</b>DUPLICA</button>
     <button onclick="go('modulo',{ev:'${d.ev}',mod:'${d.mod}'})" data-tip="Tutti i fogli di questo modulo"><b>🗂️</b>FOGLI</button>`}</div></div>`;
+  if(d.bozza) $("#bar").innerHTML = `<div class="actbar"><div class="wrap"><button onclick="scartaBozza('${d.id}')"><b>🗑️</b>SCARTA</button><button class="pri" style="flex:2;background:var(--green);border-color:var(--green)" onclick="confermaBozza('${d.id}')"><b>✅</b>CONFERMA E INSERISCI</button></div></div>`;
   if(m.k==="reg") $("#bar").insertAdjacentHTML("beforeend", `<button class="fab" onclick="riga('${d.id}')" data-tip="Nuova riga con numero, data e ora automatici">＋ RIGA</button>`);
   bindDoc(d, m);
 }
@@ -894,7 +911,7 @@ function docReg(d,m,c){
   `<div class="card" style="padding:10px"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:2px 4px 10px">
       <span>${rs.length} righe</span><span style="margin-left:auto;color:var(--muted);font-weight:600">tocca una riga per modificarla</span></div>
     ${rs.map((r,i)=>{ const vals = m.col.filter(([k])=>r.v[k]).map(([k,l,t])=>`${m.col.length>1?`<small>${esc(l)}</small>`:""}${esc(t==="dt"?fDTL(r.v[k]):r.v[k])}`).join("");
-      return `<div class="rg" style="--c:${c}" onclick="riga('${d.id}','${r.id}')"><div class="rh"><span class="nn">${i+1}</span>${m.noDt?"":`<span class="tm">${fDTL(r.dt)}</span>`}<span class="by">${esc(r.by)}${r.ext?" · ext":""}</span></div>
+      return `<div class="rg${r.dub?" dubbio":""}" style="--c:${c}" onclick="riga('${d.id}','${r.id}')"><div class="rh"><span class="nn">${i+1}</span>${m.noDt?"":`<span class="tm">${fDTL(r.dt)}</span>`}<span class="by">${esc(r.by)}${r.ext?" · ext":""}</span></div>
         <div class="rv">${vals||'<span style="color:var(--muted)">—</span>'}</div></div>`; }).join("") || '<div class="empty">Ancora nessuna riga.<br>Premi <b>＋ RIGA</b>: numero, data e ora si mettono da soli.</div>'}</div>`;
 }
 function riga(id, rid){
@@ -940,7 +957,7 @@ function campo(f, v, ns){
   const nomi = isNome(k) ? ' list="dlNomi" autocomplete="off"' : "";
   const full = (t==="ta"||t==="foto"||t==="sk"||t==="rows"||t==="multi"||(t==="sel"&&o.length>4)) ? " full" : "";
   v = v==null ? "" : v;
-  const W = (x) => `<div class="fld${full}">${L}${x}</div>`;
+  const W = (x) => `<div class="fld${full}${CURDUBBI.has(k)?" dubbio":""}">${L}${x}</div>`;
   switch(t){
     case "ta": return W(`<textarea class="in${up}" id="${id}" data-f="${k}"${ph}>${esc(v)}</textarea>`);
     case "n":  return W(`<input class="in" id="${id}" data-f="${k}" inputmode="decimal" value="${esc(v)}">`);
@@ -1020,9 +1037,9 @@ function sugTriage(d){
   el.innerHTML = s||why ? `<div class="suggest">🧭 Suggerito: <b>${s||"?"}</b> – ${why}${s&&f.F8!==s?` · <u onclick="applicaTriage('${d.id}','${s}')">applica</u>`:""}</div>` : "";
 }
 function applicaTriage(id,s){ const d=docById(id); d.f.F8=s; touch(d,"Triage "+s); render(); }
-function riduci(file){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{
-  const k=Math.min(1, 1000/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=im.width*k; c.height=im.height*k;
-  c.getContext("2d").drawImage(im,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",.6)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
+function riduci(file, max, q){ max=max||1000; q=q||.6; return new Promise(res=>{ const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{
+  const k=Math.min(1, max/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=im.width*k; c.height=im.height*k;
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",q)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
 function schizzo(cv, target, onCh){
   const k=cv.dataset.sk, x=cv.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,cv.width,cv.height);
   x.strokeStyle="#ccd"; x.lineWidth=1; for(let i=0;i<cv.width;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,cv.height);x.stroke();} for(let j=0;j<cv.height;j+=50){x.beginPath();x.moveTo(0,j);x.lineTo(cv.width,j);x.stroke();}
@@ -1048,6 +1065,124 @@ function calcolaSit(id){
     s14:String(R.filter(r=>r.f.G6==="5"&&r.f.G12!=="si").length), s15g:String(Math.max(est.length,vit)),
     s16g:String(est.filter(x=>x.f.V9==="Viva").length), s17g:String(est.filter(x=>x.f.V9==="Deceduta").length)});
   touch(d,"Calcolo automatico"); render(); toast("Numeri aggiornati da "+(tri.length+rap.length+est.length)+" schede e dall'elenco vittime");
+}
+
+/* =====================================================================
+   MODULI SCRITTI A MANO: foto/scansioni lette dall'AI, poi VERIFICA di un operatore
+   ===================================================================== */
+function leggiDaFoto(evId, mod, target){
+  const inp = document.createElement("input"); inp.type="file"; inp.accept="image/*,application/pdf"; inp.multiple=true;
+  inp.onchange = async ()=>{
+    const fl=[...inp.files].slice(0,8); if(!fl.length) return;
+    const o = sheet(`<h2>📷 Leggo il modulo…</h2><p>${fl.length} ${fl.length>1?"pagine":"pagina"} · SGO ${mod} – ${esc(M(mod).s)}.<br>Ci vogliono 10-30 secondi. Poi controlli tu ogni campo.</p><div class="prog"><i style="width:60%;animation:none"></i></div>`);
+    try{
+      const files=[], imgs=[];
+      for(const f of fl){
+        if(/pdf/.test(f.type)){ if(f.size>9e6) throw new Error("PDF troppo grande (max 9 MB)"); files.push({mime:"application/pdf", data:await b64(f)}); }
+        else { const big=await riduci(f,1800,.82), small=await riduci(f,900,.6); files.push({mime:"image/jpeg", data:big.split(",")[1]}); imgs.push(small); }
+      }
+      const r = DEMO ? {ok:true, bozza:bozzaDemo(mod)} : await api("leggiFoto",{mod, files});
+      o.remove(); if(!r.ok) return toast("⚠️ "+(r.errore||"Lettura non riuscita"));
+      creaBozza(evId, r.bozza, {origine:"app", da:ME.nome, imgs, target});
+    }catch(e){ o.remove(); toast("⚠️ "+(e.message||"Serve la rete per leggere la foto")); }
+  };
+  inp.click();
+}
+function b64(f){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]); r.readAsDataURL(f); }); }
+function creaBozza(evId, b, meta){
+  const ev=evById(evId), m=M(b.mod); if(!m) return toast("Modulo non riconosciuto");
+  const num = docsOf(evId,b.mod).reduce((x,d)=>Math.max(x,d.num),0)+1, t=now();
+  const head = Object.assign({evento:ev.nome, area:ev.area, settore:ev.settore, sito:"", squadra:ev.squadra, compilatore:"", asr:"", triage:"", inizio:ev.inizio, fine:ev.fine}, b.head||{});
+  const ck={}; Object.keys(b.ck||{}).forEach(k=>ck[k]={on:1, by:"DA FOTO", at:t});
+  const dub = b.dubbi||[];
+  const rows=(b.rows||[]).map((r,i)=>({id:uid("r"), dt:r.dt||"", v:r.v||{}, by:"DA FOTO", at:t+i, dub:dub.some(x=>x.startsWith("r"+i+"."))}));
+  const d = {id:uid("D-"), ev:evId, mod:b.mod, num, head, f:Object.assign({}, b.f||{}), ck, rows, ver:1, upd:t, by:sigla(),
+    hist:[{at:t, by:sigla(), w:"Letto da "+(meta.origine==="app"?"foto/scansione":"Telegram ("+meta.da+")")}],
+    bozza:Object.assign({dubbi:dub, note:b.note||""}, meta)};
+  DB.docs.push(d); saveDB(); go("doc",{ev:evId, doc:d.id});
+  toast(dub.length ? "⚠️ "+dub.length+(dub.length>1?" punti":" punto")+" da controllare (in giallo)" : "Controlla i campi e conferma");
+}
+function bannerBozza(d){
+  const z=d.bozza;
+  return `<div class="bozza"><div style="font-size:15px">⚠️ <b>BOZZA LETTA DA ${z.origine==="app"?"FOTO / SCANSIONE":"TELEGRAM"}</b></div>
+    <div style="font-size:13.5px;margin-top:4px;line-height:1.45">${z.origine==="app"?"":`Inviata da <b>${esc(z.da)}</b> (${esc(z.canale||"canale")}). `}Il testo è stato letto in automatico: <b>controlla ogni campo</b> con l'originale, correggi, poi premi <b>CONFERMA</b>.
+    ${z.dubbi.length?`<br>In giallo ${z.dubbi.length>1?`i <b>${z.dubbi.length}</b> punti letti`:"il punto letto"} con incertezza.`:""}${z.note?`<br>📝 ${esc(z.note)}`:""}</div>
+    ${z.imgs&&z.imgs.length?`<div class="thumbs">${z.imgs.map((x,i)=>`<img src="${x}" onclick="zoomImg('${d.id}',${i})">`).join("")}</div>`:""}
+    ${z.pid?`<button class="btn sm" style="margin-top:8px" onclick="vediOriginale('${d.id}')">🖼️ Vedi l'originale (${z.nfile||1})</button>`:""}</div>`;
+}
+function zoomImg(id,i){ const d=docById(id); sheet(`<img src="${d.bozza.imgs[i]}" style="width:100%;border-radius:10px"><button class="btn blk" style="margin-top:8px" onclick="closeSheets()">CHIUDI</button>`); }
+async function vediOriginale(id){
+  const d=docById(id), z=d.bozza, o=sheet(`<h2>🖼️ Originale</h2><div id="orB"><p>Carico…</p></div><button class="btn blk" style="margin-top:8px" onclick="closeSheets()">CHIUDI</button>`);
+  let h="";
+  for(let i=0;i<(z.nfile||1);i++){
+    try{ const r = DEMO ? {ok:false} : await api("fileVerifica",{id:z.pid, i}); if(!r.ok){ h+="<p>Anteprima non disponibile</p>"; continue; }
+      if(/image/.test(r.mime)) h+=`<img src="data:${r.mime};base64,${r.data}" style="width:100%;border-radius:10px;margin-bottom:8px">`;
+      else { const u=URL.createObjectURL(new Blob([Uint8Array.from(atob(r.data),c=>c.charCodeAt(0))],{type:r.mime})); h+=`<a class="btn blk" style="text-decoration:none;margin-bottom:8px" href="${u}" target="_blank" rel="noopener">📄 Apri ${esc(r.nome)}</a>`; }
+    }catch(e){ h+="<p>Serve la rete per vedere l'originale</p>"; }
+  }
+  const b=o.querySelector("#orB"); if(b) b.innerHTML=h;
+}
+function confermaBozza(id){
+  const d=docById(id), m=M(d.mod), altri=docsOf(d.ev,d.mod).filter(x=>x.id!==d.id && !x.bozza);
+  const fine = (dest)=>{
+    let fin=d, tit;
+    if(dest){ const t=docById(dest); fin=t;
+      d.rows.forEach(r=>{ delete r.dub; t.rows.push(r); });
+      Object.entries(d.ck).forEach(([k,v])=>{ if(!(t.ck[k]&&t.ck[k].on)) t.ck[k]=v; });
+      Object.entries(d.f).forEach(([k,v])=>{ if(v && (t.f[k]==null || t.f[k]==="" || (Array.isArray(t.f[k])&&!t.f[k].length))) t.f[k]=v; });
+      d.del=1; DB.docs=DB.docs.filter(x=>x!==d); touch(t,"Aggiunto da modulo scritto a mano (verificato)");
+    } else { const z=d.bozza; delete d.bozza; d.rows.forEach(r=>delete r.dub); touch(d,"Verificato e inserito da "+sigla()); if(z.pid) d.da_foto=z.pid; }
+    tit = "SGO "+fin.mod+" · "+titoloDoc(fin);
+    const pid = (d.bozza||{}).pid || d.da_foto;
+    if(pid && !DEMO) api("esitoVerifica",{id:pid, esito:"IMPORTATO", titolo:tit}).catch(()=>{});
+    if(VERIF) VERIF = VERIF.filter(v=>v.id!==pid);
+    closeSheets(); saveDB(); go("doc",{ev:fin.ev, doc:fin.id}, true); toast("✅ Inserito: "+tit);
+  };
+  const target = d.bozza.target && docById(d.bozza.target);
+  if(m.k!=="form" && (target || altri.length)){
+    const lista = target ? [target] : altri;
+    sheet(`<h2>Dove lo inserisco?</h2><p>${m.k==="reg"?"Le "+d.rows.length+" righe lette":"Le spunte e le note lette"} possono andare in un foglio che esiste già o restare un foglio a parte.</p>
+      ${lista.map(x=>`<button class="opt" onclick="confermaDest('${d.id}','${x.id}')"><span class="e">➕</span><span><b>Aggiungi al foglio ${x.num}</b><span>${esc(titoloDoc(x))}</span></span></button>`).join("")}
+      <button class="opt" onclick="confermaDest('${d.id}','')"><span class="e">📄</span><span><b>Tienilo come foglio ${d.num}</b><span>Foglio separato</span></span></button>`);
+    window._fineBozza = fine; return;
+  }
+  if(target){ window._fineBozza=fine; return confermaDest(d.id, target.id); }
+  fine("");
+}
+function confermaDest(id, dest){ const f=window._fineBozza; window._fineBozza=null; if(f) f(dest); }
+function scartaBozza(id){
+  ask("Scartare questa bozza? Il modulo non verrà inserito.", ()=>{
+    const d=docById(id), pid=d.bozza&&d.bozza.pid;
+    if(pid && !DEMO) api("esitoVerifica",{id:pid, esito:"SCARTATO"}).catch(()=>{});
+    if(VERIF) VERIF=VERIF.filter(v=>v.id!==pid);
+    DB.docs=DB.docs.filter(x=>x!==d); saveDB(); goBack(); toast("🗑️ Bozza scartata");
+  });
+}
+/* coda dal canale / chat del bot */
+async function caricaVerifiche(){
+  if(DEMO){ if(!VERIF) VERIF=[{id:"V-demo", at:now()-600e3, da:"PCU – ING. MELIS", origine:"chat del bot", mod:"05", ev:"EV-DEMO", nfile:1, bozza:bozzaDemo("05")}]; }
+  else { try{ const r=await api("daVerificare"); if(r.ok) VERIF=r.lista; }catch(e){ return; } }
+  const b=$("#verBox"); if(b && CUR && CUR.ev) b.innerHTML=boxVerifica(CUR.ev);
+}
+function verificheDi(evId){ const usate=new Set(DB.docs.filter(d=>d.bozza&&d.bozza.pid).map(d=>d.bozza.pid)); return (VERIF||[]).filter(v=>(!v.ev||v.ev===evId) && !usate.has(v.id)); }
+function boxVerifica(evId){ const l=verificheDi(evId); if(!l.length) return "";
+  return `<button class="verbox" onclick="go('verifiche',{ev:'${evId}'})"><span class="n">${l.length}</span><span style="flex:1">📥 Moduli scritti a mano arrivati da Telegram: <u>da verificare</u></span><span>›</span></button>`; }
+function vVerifiche(main, ev){
+  const l=verificheDi(ev.id);
+  main.innerHTML = `<div class="wrap"><div class="docw"><h1 class="pg">📥 Da verificare</h1>
+    <p class="sub">Foto e scansioni pubblicate nel canale o mandate al bot. L'AI le ha già lette: aprile, controlla con l'originale e conferma.</p>
+    ${l.map(v=>`<button class="li" style="--c:${col(v.mod)}" onclick="apriVerifica('${v.id}')"><span class="ic">${v.mod}</span>
+      <span class="tx"><b>SGO ${v.mod} · ${esc(M(v.mod).s)}</b><span>da ${esc(v.da)} · ${esc(v.origine)} · ${fDT(v.at)}${(v.bozza.dubbi||[]).length?" · ⚠️ "+v.bozza.dubbi.length+" dubbi":""}</span></span><span class="ar">›</span></button>`).join("") || '<div class="empty">Niente da verificare 👍</div>'}
+    ${footer()}</div></div>`;
+}
+function apriVerifica(id){ const v=(VERIF||[]).find(x=>x.id===id); if(!v) return;
+  creaBozza(CUR.ev, v.bozza, {origine:"telegram", da:v.da, canale:v.origine, pid:v.id, nfile:v.nfile}); }
+function bozzaDemo(mod){
+  const oggi=isoLocal(now()).slice(0,10);
+  if(M(mod).k==="reg" && mod==="05") return {mod, head:{compilatore:"SERRA G.", sito:"A-2"}, rows:[{dt:oggi+"T14:10",v:{att:"ARRIVO SQUADRA SAR-02 SU SITO A-2"}},{dt:oggi+"T14:35",v:{att:"INIZIO PUNTELLAMENTO LATO EST, RICHIESTA AUTOGRU"}},{dt:oggi+"T15:20",v:{att:"CONTATTO VOCALE CON 1 PERSONA AL PIANO TERRA"}}], dubbi:["r2.dt"], note:"Anteprima: lettura simulata", f:{}, ck:{}};
+  if(M(mod).k==="check") return {mod, head:{}, f:{note:"LETTURA SIMULATA"}, ck:{"0":1,"2":1}, rows:[], dubbi:[], note:"Anteprima: lettura simulata"};
+  if(M(mod).k==="reg") return {mod, head:{}, f:{}, ck:{}, rows:[{dt:oggi+"T10:00",v:{}}], dubbi:[], note:"Anteprima: lettura simulata"};
+  return {mod, head:{}, f:{E1:"A-2", E3:"VIA ROMA 5", F4:"0", F6:"2"}, ck:{}, rows:[], dubbi:["E3"], note:"Anteprima: lettura simulata"};
 }
 
 /* ---------- STORICO ---------- */
@@ -1142,7 +1277,7 @@ async function api(azione, dati){
   return j;
 }
 let pushT=null, pushing=false;
-function segna(k){ if(DEMO) return; DIRTY[k]=1; store.set("sgo.dirty",DIRTY); statoRete(); clearTimeout(pushT); pushT=setTimeout(invia, 1800); }
+function segna(k){ if(DEMO) return; const bd=docById(k); if(bd && bd.bozza) return; DIRTY[k]=1; store.set("sgo.dirty",DIRTY); statoRete(); clearTimeout(pushT); pushT=setTimeout(invia, 1800); }
 async function invia(fine){
   if(DEMO || pushing || (!TOKEN && !LINK)) return; pushing=true;
   try{
@@ -1388,6 +1523,8 @@ function openInfo(){
     <p>• <b>Operatori USAR:</b> nome e PIN squadra. Il telefono ti ricorda per 30 giorni.<br>
     • <b>Terzi (PCU, UCL, altri enti):</b> nessun PIN, aprono solo il modulo ricevuto col link (valido 7 giorni).<br>
     • PIN dimenticato? Chiedi al referente.</p>
+    <h3 style="margin:14px 0 4px;font-size:15px">Moduli scritti a mano</h3>
+    <p>Foto e scansioni (dall'app, dal canale o mandate al bot) vengono lette da un servizio di intelligenza artificiale di Google (Gemini) e restano <b>bozze</b> finché un operatore non le controlla e conferma. L'originale resta su Drive.</p>
     <h3 style="margin:14px 0 4px;font-size:15px">Modulistica</h3>
     <p>Moduli SGO USAR – DCESTAB, rev. 1.0 del 08/06/2021.</p>
     <h3 style="margin:14px 0 4px;font-size:15px">Crediti</h3>
