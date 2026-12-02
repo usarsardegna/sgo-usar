@@ -178,6 +178,23 @@ details.arch summary::-webkit-details-marker{display:none}
 
 @media (max-width:480px){ .mt-card .v{font-size:15px} .mt-comp{width:112px;height:112px} .mtluce .v{font-size:15px} }
 
+/* ===== HOME a griglia ===== */
+.homegrid{display:flex;flex-direction:column}
+.homegrid .h-hero{order:1}.homegrid .h-main{order:2}.homegrid .h-quick{order:3}.homegrid .h-list{order:4}
+@media (min-width:980px){
+  .homegrid{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-areas:"hero main" "quick main" "quick list";column-gap:36px;align-items:start;padding-top:14px}
+  .homegrid .h-hero{grid-area:hero}.homegrid .h-main{grid-area:main}.homegrid .h-quick{grid-area:quick}.homegrid .h-list{grid-area:list}
+  .homegrid .hero{padding-top:6px}
+  .homegrid .hero img{width:150px}
+  .homegrid .h-quick .quick{grid-template-columns:1fr;gap:8px}
+  .homegrid .h-quick .quick button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:13.5px;text-align:left}
+  .homegrid .h-quick .quick button br{display:none}
+  .homegrid .incorso{margin-top:6px}
+  .homegrid .h-main .card{margin-top:6px}
+}
+@media (min-width:980px) and (max-height:820px){ .homegrid .hero img{width:110px} .homegrid .hero h1{font-size:24px} .incorso{padding:14px} .incorso .kp{margin-top:6px} }
+@media (min-width:1600px){ .homegrid{grid-template-columns:420px minmax(0,1fr)} }
+
 /* ===== BOZZE DA FOTO ===== */
 .fld.dubbio .in,.fld.dubbio .seg{outline:2px solid var(--amber);outline-offset:2px;border-radius:12px}
 .fld.dubbio .lb::after{content:"⚠️ DA CONTROLLARE";color:var(--amber);font-size:10.5px;margin-left:4px}
@@ -670,7 +687,7 @@ const TESTATA = {
    Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
-const VERSIONE = "1.5";
+const VERSIONE = "1.6";
 const REVISIONE = "02/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
@@ -946,10 +963,11 @@ function vEventi(main){
   const riga = (e) => `<button class="li" onclick="go('evento',{ev:'${e.id}'})" style="--c:${e.stato==="chiuso"?"#4a5868":"var(--red)"}">
       <span class="ic">${e.tipo==="Esercitazione"?"ES":"IN"}</span><span class="tx"><b>${esc(e.nome)}</b>
       <span>${esc(e.luogo||"")}${e.luogo?" · ":""}${cnt(e.id)} fogli · ${e.stato==="chiuso"?"chiuso":"dal "+fDTL(e.inizio)}</span></span><span class="ar">›</span></button>`;
-  main.innerHTML = `<div class="wrap"><div class="narrow" style="max-width:640px">
-    <div class="hero"><img src="logo-sgo.png" alt="SGO USAR"><h1>SGO <span>USAR</span></h1>
+  main.innerHTML = `<div class="wrap"><div class="homegrid">
+    <div class="h-hero"><div class="hero"><img src="logo-sgo.png" alt="SGO USAR"><h1>SGO <span>USAR</span></h1>
       <div class="s">Sistema di Gestione Operativa · Moduli digitali</div>
-      <div class="hello"><i>${esc(ME.qual||"USAR")}</i>Ciao <b>${esc(ME.nome)}</b></div></div>
+      <div class="hello"><i>${esc(ME.qual||"USAR")}</i>Ciao <b>${esc(ME.nome)}</b></div></div></div>
+    <div class="h-main">
     ${primo ? `<button class="incorso" onclick="go('evento',{ev:'${primo.id}'})">
         <div class="lab">${primo.tipo==="Esercitazione"?"ESERCITAZIONE IN CORSO":"INTERVENTO IN CORSO"}</div>
         <div class="nm">${esc(primo.nome)}</div>
@@ -958,15 +976,17 @@ function vEventi(main){
         <span class="go">APRI L'EVENTO ›</span></button>`
       : `<div class="card" style="text-align:center;margin-top:14px"><div style="font-size:34px">📋</div><b>Nessun evento in corso</b><p class="sub" style="margin:4px 0 0">Crea l'evento all'inizio dell'intervento o dell'esercitazione: tutti i moduli si legano a lui.</p></div>`}
     <div data-meteo="${primo?primo.id:""}">${cardMeteo(primo||null)}</div>
-    <button class="btn ${primo?"":"pri"} blk" onclick="nuovoEvento()">＋ NUOVO EVENTO</button>
-    <div class="quick">
-      <button onclick="incollaLink()" data-tip="Apri un modulo che ti hanno mandato"><b>📥</b>Ho ricevuto<br>un modulo</button>
-      <button onclick="openConv()" data-tip="Converti coordinate DD / DDM / DMS"><b>🌐</b>Convertitore<br>coordinate</button>
-      <button onclick="openInfo()" data-tip="Come funziona, crediti e avvertenze"><b>ℹ️</b>Info e<br>istruzioni</button>
-    </div>
+    <button class="btn ${primo?"":"pri"} blk" onclick="nuovoEvento()">＋ NUOVO EVENTO</button></div>
+    <div class="h-quick"><div class="quick">
+      <button onclick="incollaLink()" data-tip="Apri un modulo che ti hanno mandato"><b>📥</b>Ho ricevuto<br> un modulo</button>
+      <button onclick="openConv()" data-tip="Converti coordinate DD / DDM / DMS"><b>🌐</b>Convertitore<br> coordinate</button>
+      <button onclick="openInfo()" data-tip="Come funziona, crediti e avvertenze"><b>ℹ️</b>Info e<br> istruzioni</button>
+    </div></div>
+    <div class="h-list">
     ${altri.length?`<div class="htitle">Altri eventi aperti</div>${altri.map(riga).join("")}`:""}
     ${ch.length?`<details class="arch"><summary class="htitle">🗄️ Archivio eventi chiusi (${ch.length}) ›</summary>${ch.map(riga).join("")}</details>`:""}
-    ${footer()}</div></div>`;
+    </div></div>
+    ${footer()}</div>`;
   if(primo) geocodifica(primo); caricaMeteo(primo||null,false);
 }
 function nuovoEvento(e){
