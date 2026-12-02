@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b232e">
+<title>SGO USAR</title>
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --bg:#11161d; --panel:#1b232e; --panel2:#243040; --line:#324154;
+  --text:#eef2f6; --muted:#9aa8b8; --red:#c8102e; --red2:#e8384f; --amber:#f2a900;
+  --green:#2fb36d; --blue:#2f7fd8; --radius:18px;
+  --rosso:#d7263d; --blu:#2f7fd8; --verde:#22a35a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;
+  background:radial-gradient(1200px 500px at 50% -200px, rgba(200,16,46,.28), transparent 70%), var(--bg)}
+main{flex:1;min-height:0;overflow-y:auto;width:100%;padding-bottom:120px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:620px;margin:0 auto;padding:0 14px}
+@media (min-width:900px){ .wrap{max-width:980px} }
+[hidden]{display:none!important}
+
+/* ===== INTESTAZIONE (come la suite) ===== */
+header{background:rgba(27,35,46,.94);backdrop-filter:blur(8px);border-bottom:3px solid var(--red);
+  padding:calc(8px + env(safe-area-inset-top)) 0 8px;flex-shrink:0}
+.hdr{display:flex;align-items:center;gap:10px}
+.logos{display:flex;gap:6px;flex-shrink:0}
+.logo{width:44px;height:44px;object-fit:contain}
+.hdr-txt{line-height:1.1;min-width:0}
+.hdr-txt .l1{font-weight:800;font-size:17px;letter-spacing:.5px}
+.hdr-txt .l2{font-weight:700;font-size:12.5px;color:var(--amber);letter-spacing:.6px}
+.hdr-btns{margin-left:auto;display:flex;gap:8px}
+.hdr-btn{background:var(--panel2);border:1px solid var(--line);width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px}
+@media (max-width:420px){ .hdr-txt .l1{font-size:14px} .hdr-txt .l2{font-size:10.5px} .logo{width:36px;height:36px} .hdr{gap:7px} }
+
+/* barra evento */
+.evbar{background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0}
+.evbar .wrap{display:flex;align-items:center;gap:8px;padding-top:7px;padding-bottom:7px;font-size:13px}
+.evbar .back{background:none;border:none;font-size:22px;padding:0 6px 0 0;line-height:1}
+.evbar .tt{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evbar .st{margin-left:auto;color:var(--muted);white-space:nowrap;font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:5px}
+
+/* ===== ELEMENTI ===== */
+h1.pg{font-size:21px;margin:16px 0 4px;letter-spacing:.3px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.4}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:15px;letter-spacing:.4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:14px;padding:13px 16px;font-weight:800;font-size:15px;background:var(--panel2);border:1px solid var(--line)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.amb{background:var(--amber);border-color:var(--amber);color:#1b232e}
+.btn.grn{background:var(--green);border-color:var(--green);color:#fff}
+.btn.blk{width:100%}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:11px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:130px}
+label.lb{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 5px;letter-spacing:.3px;text-transform:uppercase}
+.in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+textarea.in{min-height:84px;resize:vertical;line-height:1.4}
+.in:focus{outline:2px solid var(--amber);border-color:transparent}
+.fld{margin-bottom:13px}
+.help{background:none;border:1px solid var(--line);color:var(--amber);width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:900;padding:0;flex-shrink:0}
+.inrow{display:flex;gap:6px}
+.inrow .in{flex:1;min-width:0}
+.mini{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-weight:800;font-size:13px;white-space:nowrap}
+.mini.amb{background:var(--amber);color:#1b232e;border-color:var(--amber)}
+
+/* sì/no e scelte */
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1;min-width:70px;padding:11px 8px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:800;font-size:14px}
+.seg button.on{background:var(--amber);color:#1b232e;border-color:var(--amber)}
+.seg.yn button.on.si{background:var(--green);border-color:var(--green);color:#fff}
+.seg.yn button.on.no{background:var(--red2);border-color:var(--red2);color:#fff}
+
+/* tessere aree */
+.area{border-radius:var(--radius);padding:12px;margin-bottom:14px;border:1px solid var(--line);background:var(--panel)}
+.area .ah{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:.8px;font-size:14px;margin:2px 2px 10px}
+.area .ah i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:700px){ .grid{grid-template-columns:repeat(3,1fr)} }
+.tile{position:relative;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 10px 10px 12px;min-height:74px;border-left:5px solid var(--c)}
+.tile .n{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:900;font-size:13px;color:var(--c)}
+.tile .t{font-weight:800;font-size:13.5px;line-height:1.2;margin-top:3px}
+.tile .k{font-size:11px;color:var(--muted);margin-top:3px}
+.badge{position:absolute;top:8px;right:8px;background:var(--c);color:#fff;font-weight:900;font-size:11px;border-radius:10px;padding:2px 7px}
+
+/* contatori */
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.kpi div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.kpi b{display:block;font-size:22px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.kpi span{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.3px}
+
+/* liste */
+.li{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;width:100%;text-align:left}
+.li .ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:900;font-family:ui-monospace,monospace;background:var(--c,var(--panel2));color:#fff;flex-shrink:0}
+.li .tx{flex:1;min-width:0}
+.li .tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .tx span{font-size:12.5px;color:var(--muted)}
+.li .ar{color:var(--muted);font-size:20px}
+.tag{display:inline-block;font-size:10.5px;font-weight:900;border-radius:8px;padding:2px 7px;margin-left:4px;letter-spacing:.3px;vertical-align:1px}
+.tag.ext{background:#6a4bc4;color:#fff}.tag.tg{background:#229ed9;color:#fff}.tag.ok{background:var(--green);color:#fff}
+
+/* checklist */
+.ck{display:flex;align-items:flex-start;gap:11px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.ck:last-child{border-bottom:none}
+.ck .bx{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;background:var(--panel2)}
+.ck.on .bx{background:var(--green);border-color:var(--green);color:#fff}
+.ck .lt{flex:1;font-size:14.5px;line-height:1.35}
+.ck .who{display:block;font-size:11.5px;color:var(--green);margin-top:3px;font-weight:700}
+.ck .nt{display:block;font-size:12.5px;color:var(--amber);margin-top:3px}
+.ck .ed{background:none;border:none;color:var(--muted);font-size:17px;padding:2px 4px}
+.prog{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;margin:4px 0 12px}
+.prog i{display:block;height:100%;background:var(--green);transition:width .3s}
+
+/* registro */
+.rg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.rg .rh{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.rg .rh .nn{background:var(--c);color:#fff;border-radius:8px;padding:2px 8px;font-family:ui-monospace,monospace;font-weight:900}
+.rg .rh .tm{font-family:ui-monospace,monospace;color:var(--text)}
+.rg .rh .by{margin-left:auto}
+.rg .rv{font-size:14.5px;line-height:1.4;white-space:pre-wrap}
+.rg .rv small{display:block;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;margin-top:5px}
+
+/* sezioni scheda */
+.sec{font-size:12.5px;font-weight:900;letter-spacing:1px;color:var(--c);text-transform:uppercase;margin:18px 2px 10px;padding-bottom:6px;border-bottom:2px solid var(--c)}
+.sec:first-child{margin-top:4px}
+.ph{display:flex;gap:8px;flex-wrap:wrap}
+.ph img{width:96px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.ph .add{width:96px;height:96px;border-radius:12px;border:2px dashed var(--line);background:none;font-size:26px;color:var(--muted)}
+.skbox{background:#fff;border-radius:12px;overflow:hidden;touch-action:none}
+.skbox canvas{display:block;width:100%;height:auto}
+.suggest{background:rgba(242,169,0,.12);border:1px solid var(--amber);color:var(--amber);border-radius:12px;padding:9px 11px;font-size:13px;margin-top:7px;font-weight:700}
+
+/* testata */
+details.hd{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px}
+details.hd summary{list-style:none;padding:13px 14px;font-weight:800;display:flex;align-items:center;gap:8px}
+details.hd summary::-webkit-details-marker{display:none}
+details.hd summary .sm{margin-left:auto;color:var(--muted);font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+details.hd .bd{padding:0 14px 6px}
+
+/* barra azioni */
+.actbar{position:fixed;left:0;right:0;bottom:0;background:rgba(27,35,46,.97);border-top:1px solid var(--line);padding:9px 0 calc(9px + env(safe-area-inset-bottom));z-index:20}
+.actbar .wrap{display:flex;gap:7px}
+.actbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:8px 2px;font-size:11px;font-weight:800}
+.actbar button b{font-size:19px;line-height:1}
+.actbar button.pri{background:var(--red);border-color:var(--red);color:#fff}
+.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:21;background:var(--amber);color:#1b232e;border:none;border-radius:30px;padding:15px 20px;font-weight:900;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+
+/* finestre */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:620px;max-height:90vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:700px){ .ov{align-items:center} .sheet{border-radius:22px} }
+.sheet h2{margin:0 0 6px;font-size:18px}
+.sheet p{color:var(--muted);font-size:14px;line-height:1.45;margin:0 0 12px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:8px}
+.opt .e{font-size:24px;width:32px;text-align:center}
+.opt b{display:block;font-size:15px}.opt span{font-size:12.5px;color:var(--muted)}
+.conv{background:#0d1117;border-radius:12px;padding:10px 12px;margin-top:10px}
+.conv div{font-size:10.5px;color:var(--amber);font-weight:800;margin-top:6px}
+.conv code{display:block;font-size:15px;color:#8ab4f8;font-weight:700}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#fff;color:#111;padding:11px 16px;border-radius:14px;font-weight:800;font-size:14px;z-index:90;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:90%;text-align:center}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:18px 0 10px;line-height:1.6}
+.foot button{background:none;border:none;color:var(--amber);text-decoration:underline;padding:0;font-size:12px}
+.warn{background:rgba(242,169,0,.1);border:1px solid rgba(242,169,0,.5);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;color:#f6d27a}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
+.hist{font-size:12.5px;border-bottom:1px solid var(--line);padding:8px 0;color:var(--muted)}
+.hist b{color:var(--text)}
+
+/* ===== STAMPA (modulo ufficiale) ===== */
+#print{display:none}
+.pvbar{max-width:820px;margin:0 auto 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#fff;font-size:13px}
+.pvbar span{flex:1;opacity:.85;min-width:180px}
+.pvpages{width:800px;margin:0 auto;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:9pt;padding:18px;box-shadow:0 6px 30px rgba(0,0,0,.4)}
+.pvpages .pm{margin-bottom:26px}
+.pvpages{--x:0}
+@media print{
+  @page{size:A4;margin:10mm 9mm 14mm 9mm;
+    @bottom-right{content:"PAG. " counter(page) " DI " counter(pages);font:700 8pt Arial,sans-serif}
+    @bottom-left{content:"Generato con SGO USAR · USAR M Sardegna";font:7pt Arial,sans-serif;color:#666}}
+  html,body{height:auto;overflow:visible;background:#fff!important;color:#000;display:block}
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#000}
+}
+#print .pm{border:1.5px solid #000}
+#print .ptop{width:100%;border-collapse:collapse;border-bottom:1.5px solid #000}
+#print .ptop td{border:none;vertical-align:middle;padding:5px 6px}
+#print .ptop .pl{width:1%;white-space:nowrap}
+#print .ptop img{width:15mm;height:15mm;object-fit:contain;margin-right:4px}
+#print .ptop .pt1{font-weight:900;font-size:10pt;line-height:1.15}
+#print .ptop .pt1 small{display:block;font-size:8pt;font-weight:700}
+#print .ptop .nn{width:1%;color:#fff;font-weight:900;font-size:16pt;padding:2px 9px;border:1.5px solid #000;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print .ptop .tt{width:1%;white-space:nowrap;font-weight:900;font-size:11pt;padding:3px 9px;border:1.5px solid #000;border-left:none}
+#print table{width:100%;border-collapse:collapse}
+#print td,#print th{border:1px solid #000;padding:3px 5px;vertical-align:top;text-align:left}
+#print th{background:#d9d9d9;font-size:7.5pt;font-weight:900;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print .hk{background:#d9d9d9;font-size:7pt;font-weight:900;text-transform:uppercase;width:1%;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print .hv{min-width:18mm;font-size:9pt}
+#print .psec{color:#fff;font-weight:900;font-size:8.5pt;padding:3px 6px;letter-spacing:.5px;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:avoid}
+#print .pcb{display:inline-block;width:10pt;height:10pt;border:1.2px solid #000;text-align:center;line-height:9pt;font-weight:900;font-size:9pt;margin-right:5px;vertical-align:-1px}
+#print .pfoot{width:100%;border-collapse:collapse;border-top:1.5px solid #000;font-size:7pt;font-weight:900}
+#print .pfoot td{border:none;border-right:1px solid #000;padding:3px 6px;vertical-align:middle}
+#print .pfoot td:last-child{border-right:none}
+#print tr{break-inside:avoid}
+#print thead{display:table-header-group}
+#print .pimg{max-width:100%;max-height:120mm;border:1px solid #000}
+#print .pph img{width:45mm;height:45mm;object-fit:cover;margin:2px;border:1px solid #000}
+#print .pval{white-space:pre-wrap;min-height:11pt}
+#print .pnote{font-size:7.5pt;color:#333}
+.pvpages .pm{border:1.5px solid #000}
+.pvpages .ptop{width:100%;border-collapse:collapse;border-bottom:1.5px solid #000}
+.pvpages .ptop td{border:none;vertical-align:middle;padding:5px 6px}
+.pvpages .ptop .pl{width:1%;white-space:nowrap}
+.pvpages .ptop img{width:15mm;height:15mm;object-fit:contain;margin-right:4px}
+.pvpages .ptop .pt1{font-weight:900;font-size:10pt;line-height:1.15}
+.pvpages .ptop .pt1 small{display:block;font-size:8pt;font-weight:700}
+.pvpages .ptop .nn{width:1%;color:#fff;font-weight:900;font-size:16pt;padding:2px 9px;border:1.5px solid #000;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pvpages .ptop .tt{width:1%;white-space:nowrap;font-weight:900;font-size:11pt;padding:3px 9px;border:1.5px solid #000;border-left:none}
+.pvpages table{width:100%;border-collapse:collapse}
+.pvpages td,.pvpages th{border:1px solid #000;padding:3px 5px;vertical-align:top;text-align:left}
+.pvpages th{background:#d9d9d9;font-size:7.5pt;font-weight:900;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pvpages .hk{background:#d9d9d9;font-size:7pt;font-weight:900;text-transform:uppercase;width:1%;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pvpages .hv{min-width:18mm;font-size:9pt}
+.pvpages .psec{color:#fff;font-weight:900;font-size:8.5pt;padding:3px 6px;letter-spacing:.5px;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:avoid}
+.pvpages .pcb{display:inline-block;width:10pt;height:10pt;border:1.2px solid #000;text-align:center;line-height:9pt;font-weight:900;font-size:9pt;margin-right:5px;vertical-align:-1px}
+.pvpages .pfoot{width:100%;border-collapse:collapse;border-top:1.5px solid #000;font-size:7pt;font-weight:900}
+.pvpages .pfoot td{border:none;border-right:1px solid #000;padding:3px 6px;vertical-align:middle}
+.pvpages .pfoot td:last-child{border-right:none}
+.pvpages tr{break-inside:avoid}
+.pvpages thead{display:table-header-group}
+.pvpages .pimg{max-width:100%;max-height:120mm;border:1px solid #000}
+.pvpages .pph img{width:45mm;height:45mm;object-fit:cover;margin:2px;border:1px solid #000}
+.pvpages .pval{white-space:pre-wrap;min-height:11pt}
+.pvpages .pnote{font-size:7.5pt;color:#333}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hdr">
+    <div class="logos">
+      <img class="logo" src="logo-vvf.png" alt="VVF">
+      <img class="logo" src="logo-usar.png" alt="USAR">
+    </div>
+    <div class="hdr-txt">
+      <div class="l1">VIGILI DEL FUOCO</div>
+      <div class="l2">USAR M SARDEGNA · SGO</div>
+    </div>
+    <div class="hdr-btns">
+      <button class="hdr-btn" onclick="openConv()" aria-label="Convertitore coordinate">🌐</button>
+      <button class="hdr-btn" onclick="openInfo()" aria-label="Informazioni">ℹ️</button>
+    </div>
+  </div>
+</header>
+<div class="evbar" id="evbar" hidden><div class="wrap"><button class="back" onclick="goBack()">‹</button><span class="tt" id="evTitle"></span><span class="st" id="evStat"></span></div></div>
+<main id="main"></main>
+<div id="bar"></div>
+<div id="print"></div>
+<script>
+
+/* =====================================================================
+   SGO USAR – DEFINIZIONE DEI 19 MODULI (DCESTAB rev. 1.0 – 08/06/2021)
+   Tipi: check = checklist · reg = registro (righe) · form = scheda
+   Campi: [chiave, etichetta, tipo, opzioni, guida]
+   tipi campo: t testo · ta testo lungo · n numero · d data · h ora · dt data+ora
+               yn SI/NO · sel scelta singola · multi scelta multipla
+               gps coordinate · foto · sk schizzo · rows tabella interna
+   ===================================================================== */
+const AREE = {
+  R:{nome:"AREA ROSSA", sub:"Funzioni di comando", col:"#d7263d"},
+  B:{nome:"AREA BLU",   sub:"Registri",            col:"#2f7fd8"},
+  V:{nome:"AREA VERDE", sub:"Schede operative",    col:"#22a35a"}
+};
+const G_IDSITO = "Lettera del settore + numero del sito o sub-sito. Es. A-1 (settore A, sito 1) oppure B-2a (settore B, sub-sito 2a).";
+const G_GPS = "WGS84, preferibilmente gradi decimali (Lat ±dd.dddd° Lon ±ddd.dddd°). Usa 📍 per la posizione del telefono o 🌐 per convertire.";
+const G_DATA = "Giorno in numero e mese con 3 lettere, es. 3 APR.";
+const G_ORA  = "Ora locale formato 24 ore, es. 16:23.";
+const G_COLL = "Inclinato, pancake, cumuli di macerie, ribaltamento, a sbalzo… Indica anche danni, direzione fessurazioni, elementi portanti danneggiati.";
+const G_TIPC = "Cemento armato, muratura, telaio in legno, acciaio ecc.";
+const G_USO  = "Ospedale, abitazione, scuola, appartamenti, parcheggio interrato ecc.";
+const G_DIM  = "Dimensioni pianta edificio o macerie in metri x metri, es. 25m x 40m.";
+
+const MODULI = {
+/* ---------------------------- AREA ROSSA ---------------------------- */
+"00":{a:"R", k:"check", t:"CHECKLIST INCIDENT COMMAND", s:"Incident Command", h:"F", note:"Altro / Note / Allegati",
+  sez:[
+    ["Comando", ["Garantire la tutela del personale sotto il proprio comando",
+      "Ottenere informazioni iniziali dalla catena di comando e controllo",
+      "Definire con la catena di comando e controllo gli OBIETTIVI della MISSIONE",
+      "Funzione ICS: OPERAZIONI (assunta / delegata a…)","Funzione ICS: PIANIFICAZIONE (assunta / delegata a…)",
+      "Funzione ICS: SICUREZZA (assunta / delegata a…)","Funzione ICS: LOGISTICA (assunta / delegata a…)",
+      "Composizione del modulo, ruoli e compiti","RIVALUTAZIONE costante dello scenario",
+      "Supervisione e verifica aggiornamento lavori","Determinare il tipo e CICLO di REPORT e BRIEFING",
+      "Gestione AMMINISTRATIVA e FINANZE","Gestione dei MEDIA"]],
+    ["Briefing", ["Identificare gli OBIETTIVI della MISSIONE","Situazione ATTUALE","Stato delle RISORSE","Stato delle NECESSITÀ",
+      "Problemi di SICUREZZA","ASSEGNAZIONE: zone, aree, settori, siti, sub-siti","Definire le tattiche per ogni modulo assegnato",
+      "Considerazioni: COMUNICAZIONI","Considerazioni: piani di TRASPORTO","Collegamento MULTIENTE",
+      "INFORMAZIONI: ricerca, gestione e condivisione","PIANO: finalizzare / approvare / implementare"]]]},
+"01":{a:"R", k:"check", t:"CHECKLIST PIANIFICAZIONE", s:"Pianificazione", h:"C", note:"Altre informazioni / note / allegati",
+  sez:[
+    ["Collegamenti", ["Attivazione, collegamento e richiesta supporto con CON, CRA, DOA, Comando Provinciale, UCC, SCC, PCA",
+      "Integrarsi al Comando Locale, estensione della funzione Operazioni","Attivazione Command Board",
+      "Installazione Posto Coordinamento USAR oppure SCC (Sector Coordination Cell) oppure UCC (USAR Coordination Cell)",
+      "Valutare integrazioni altri enti di supporto",
+      "Collegamento funzione operazioni (Comando Provinciale, DOA…) per integrazione Squadre Base, Mezzi Speciali, Moduli Operativi, TAS, NBCR, UAV, UUCC-K9, SAF, GOS, COEM, USAR-M",
+      "Mantenere collegamenti con CON, CRA, DOA, UCC, SCC, PCA","Collegamento: U.T.G. Prefettura","Collegamento: Forze dell'Ordine",
+      "Collegamento: Polizia scientifica","Collegamento: personale sanitario in posto","Collegamento: Ospedale/i","Collegamento: Obitorio/i",
+      "Collegamento: altri enti, volontariato (soccorso zona rossa, trasporto, supporto logistico…)",
+      "Collegamento: enti infrastrutture (acqua, energia, gas, ferrovie, aeroporti, trasporti…)",
+      "Collegamento: aziende pubbliche/private (movimento terra, autogru, gru, trasporti…)"]],
+    ["Informazioni", ["Elenco Vittime (tutti i coinvolti)","Raccogliere informazioni degli edifici precedenti al crollo",
+      "Ricognizione delle macerie, terrestre e dall'alto (autoscala, UAV, elicottero…)",
+      "Intervista testimoni coinvolti (anche vittime estratte) e non coinvolti",
+      "Verificare e incrociare informazioni, interviste e testimonianze (non sempre affidabili)",
+      "Software cartografici","Planimetrie","Fotografie, immagini, videosorveglianza","Informazioni dai Social Network",
+      "Comparare, se possibile, informazioni/immagini \"prima\" e \"dopo\"",
+      "Definire il \"Presunto Punto Vittima\" e il \"Punto Inizio Scavo\"",
+      "Raggruppare e mantenere in ordine la raccolta delle informazioni",
+      "Pianificare in anticipo le attività di breve, media e lungo termine"]]]},
+"02":{a:"R", k:"check", t:"CHECKLIST OPERAZIONI", s:"Operazioni", h:"C", note:"Note",
+  sez:[
+    ["Ricognizione & valutazione", ["Ricezione sito operativo dalla struttura di coordinamento e/o squadra smontante",
+      "Inizio report & marking","Ricognizione e valutazione strutturale / NBCR e rischi (eventuali indicazioni di Triage)"]],
+    ["Eliminazione pericoli e messa in sicurezza", ["Messa in sicurezza statica speditiva / provvisoria",
+      "Confinamento / allontanamento / bonifica sostanze pericolose"]],
+    ["Primaria ricerca e soccorso", ["Ricerca: informazioni su strutture, pericoli, testimonianze, vittime, stima punto vittima / punto inizio scavo",
+      "Ricerca: Voce & Vista – Chiamata & Risposta (Call Out)","Ricerca: Cani – Unità Cinofila",
+      "Ricerca: tecnica (strumentale) avanzata – USAR Medium",
+      "Soccorso: rendere gli spazi accessibili (demolizione, movimentazione, asportazione, stabilizzazione)",
+      "Soccorso: penetrazione in maceria mantenendo il contatto con l'esterno",
+      "Vittima: accesso / valutazione / stabilizzazione / estricazione","Vittima: avvio a struttura (pre)ospedaliera"]],
+    ["Termine (0 dispersi o rimozione di tutte le macerie)", ["Fine marking","Consegna report a struttura di coordinamento ed eventuale squadra montante"]]]},
+"03":{a:"R", k:"check", t:"CHECKLIST LOGISTICA", s:"Logistica", h:"C", note:"Altre informazioni / note / allegati",
+  sez:[
+    ["Mezzi, posto logistico e attrezzature", ["Richiedere / procurare / gestire risorse","Posizionamento automezzi","Area parcheggio/sosta",
+      "Individuazione percorsi automezzi e rifornimenti","Individuazione automezzi idonei e speciali","Tempistiche disponibilità e impegno automezzi",
+      "Definizione posto logistica (on-site)","Rendere visibile il Posto Logistico","Assegnazione personale Posto Logistico",
+      "Definizione personale runners / consegna e recupero materiali","Efficienza attrezzature in uscita e entrata (in/out)",
+      "Manutenzione operativa attrezzature (in uso / fuori uso)","Riparazione / ripristino / pulizia / lubrificazione",
+      "Tempistiche impegno e disponibilità attrezzature","Geolocalizzazione / gestione posizione attrezzature"]],
+    ["Materiali e rifornimenti", ["Individuazione attrezzature speciali / da reperire","Materiale per puntelli, quantità legname ecc.","DPI e DPC",
+      "Supporto idrico","Carburanti","Fornitura energia elettrica","Aria / gas taglio ecc.","Ricarica batterie",
+      "Vestiario di ricambio o integrativo","Acqua potabile","Viveri (on-site)","Logistica personale: alloggio / tende / mensa (off-site)",
+      "Compilazione elenco materiali fuori uso","Condivisione e compatibilità attrezzature con altri enti"]]]},
+"04":{a:"R", k:"check", t:"CHECKLIST SICUREZZA", s:"Sicurezza", h:"C", note:"Altre informazioni / note / allegati",
+  sez:[
+    ["Personale e organizzazione", ["Accountability modulo (elenco personale / cartellino / patch)","Accountability altri enti (elenco personale / cartellino / patch)",
+      "Comunicazioni \"interne\" e segnali sonori di sicurezza","Comunicazioni \"esterne\" e collegamento con PCA/SCC/UCC","Zonizzazione / delimitazione",
+      "Piano di sicurezza / Exit strategy","Punto di ritrovo / cancello sito operativo","Corridoio/i e gabbia/e di sicurezza","Turnazione",
+      "Briefing sicurezza squadra/e e modulo/i","Collegamento: personale sanitario in posto","Collegamento: Ospedale/i","Collegamento: Obitorio/i",
+      "Collegamento: altri enti, volontariato","Collegamento: enti infrastrutture (acqua, energia, gas, ferrovie…)"]],
+    ["Rischi e verifiche", ["Gestione \"spettatori\"","Verifica presenza GAS","Verifica presenza ELETTRICITÀ","Verifica presenza ACQUA","Utilizzo MULTIGAS",
+      "Utilizzo RADIAMETRO / DOSIMETRO","Identificazione / confinamento sostanze pericolose (HAZ-MAT)","Direzione vento (polveri, fumo, gas…)",
+      "Verifica stato strutturale e monitoraggio","Lavori in quota / altezza","Spazi confinati","Altri rischi: incendio ecc.",
+      "Altri rischi: collasso / frana / valanga / fiumi ecc.","Condividere piano di sicurezza e compatibilità con altri enti"]]]},
+
+/* ----------------------------- AREA BLU ----------------------------- */
+"05":{a:"B", k:"reg", t:"DIARIO - LOGBOOK", s:"Diario – Logbook", h:"F",
+  col:[["att","Attività","ta"]]},
+"06":{a:"B", k:"reg", t:"REGISTRO DECISIONI", s:"Registro decisioni", h:"F",
+  col:[["dec","Decisione, azione, motivazione","ta"],["resp","Responsabile","t"]]},
+"07":{a:"B", k:"reg", t:"ELENCO VITTIME", s:"Elenco vittime", h:"V", wide:true,
+  col:[["sq","Squadra / Modulo","t"],["loc","Localizzazione (indirizzo, coordinate…)","gps"],["sesso","Sesso","sel",["M","F","N.D."]],
+       ["gen","Generalità (nome e cognome…)","t"],["start","Condizioni sanitarie S.T.A.R.T.","sel",["V","G","R","N"]],
+       ["les","Descrizione lesioni","t"],["test","Tempo stimato estricazione","t"],["dtx","Data e ora estricazione","dt"],
+       ["sqx","Squadra / Modulo estricazione","t"],["nvx","N° vittima modulo estricazione (mod. 16)","t"]],
+  dtl:"Data e ora rinvenimento"},
+"10":{a:"B", k:"reg", t:"ESIGENZE", s:"Esigenze", h:"F",
+  col:[["tipo","Tipologia richiesta","ta"],["rich","Richiedente","t"],["chiusa","Orario chiusura / completamento","dt"]],
+  dtl:"Orario richiesta"},
+"11":{a:"B", k:"reg", t:"RUBRICA CONTATTI", s:"Rubrica contatti", h:"F",
+  extra:[["vhf","VHF canale","t"],["uhf","UHF canale","t"],["email","E-mail","t"],["cell","N° cell.","t"]],
+  col:[["qual","Qualifica / funzione","t"],["nome","Nome e cognome","t"],["cel","Cellulare","t"]], noDt:true},
+"20":{a:"B", k:"reg", t:"MANIFESTO DEL PERSONALE", s:"Manifesto del personale", h:"N",
+  col:[["mod","Modulo","t"],["com","Comando","t"],["qual","Qualifica","t"],["cogn","Cognome","t"],["nome","Nome","t"],["cf","Codice fiscale","t"],["tel","Contatto telefonico","t"]], noDt:true},
+
+/* ---------------------------- AREA VERDE ---------------------------- */
+"08":{a:"V", k:"form", t:"MODULO INTERVISTA", s:"Intervista", h:"N",
+  desc:"Informazioni raccolte da una testimonianza. Se riguarda dispersi in siti/indirizzi diversi, compila un foglio per ogni sito.",
+  f:[["§","Dati intervista"],
+     ["idsito","ID Sito (se codificato)","t",0,G_IDSITO],["gps","Coordinate GPS","gps",0,G_GPS],["ind","Indirizzo","t"],
+     ["idsq","ID Squadra / Modulo","t"],["data","Data","d"],["chi","Raccolta da","sel",["Squadra Assessment","Modulo Operativo","UCC/SCC/PCU"]],
+     ["§","Generalità intervistato"],
+     ["icn","Cognome e nome","t"],["icel","Cellulare","t"],["iind","Indirizzo","t"],["imail","E-mail","t"],
+     ["itipo","L'intervistato è","multi",["Vittima","Testimone oculare","Famigliare","Persona del posto","Proprietario / amministratore","Altro"]],
+     ["§","Testimonianza"],
+     ["prec","Precedenti attività di ricerca/soccorso effettuate da","multi",["Vigili del Fuoco","Persone del posto","Volontari","Altro"]],
+     ["ndisp","È a conoscenza di quante vittime sono disperse?","ta"],
+     ["imp","È a conoscenza di impianti / sostanze pericolose / utenze attive sul sito?","ta"],
+     ["test","Racconto / altre informazioni","ta"],["foto","Foto","foto"],
+     ["§","Compilato da"],["cnome","Nome, cognome e contatto","t"],["cqual","Qualifica / posizione","t"]]},
+"09":{a:"V", k:"form", t:"MODULO DISPERSO", s:"Disperso", h:"N",
+  desc:"Scheda dati di una persona dispersa, da testimonianza. Un foglio per ogni disperso.",
+  f:[["§","Scheda dati"],["num","Scheda vittima dispersa n°","n"],["idsito","ID Sito (se codificato)","t",0,G_IDSITO],["foto","Foto della persona","foto"],
+     ["cn","Cognome e nome","t"],["cel","Cellulare","t"],["sesso","Sesso","sel",["M","F"]],["eta","Età","t"],["alt","Altezza","t"],["peso","Peso","t"],
+     ["cap","Capelli (lunghezza, colore…)","t"],["sal","Stato di salute / caratteristiche fisiche","ta"],["soc","Social media","t"],
+     ["§","Ubicazione / posizione presunta"],["pft","Piano fuori terra n°","t"],["pint","Piano interrato n°","t"],["altro","Altro","t"],
+     ["loc","Locale / stanza adibita a","t"],["col","Colore stanza / pavimento / muri / soffitto / mobilio…","ta"],["gps","Coordinate posizione presunta","gps",0,G_GPS],
+     ["§","Esito"],["rinv","Vittima rinvenuta?","yn"],["dove","ID Sito o altrove","t"]]},
+"12":{a:"V", k:"form", t:"SCHEDA MODULO/SQUADRA USAR · DEMOB", s:"Scheda squadra / Demob", h:"N",
+  desc:"Da compilare e inviare prima della partenza e consegnare all'arrivo all'unità RDC. Sezione D alla smobilitazione.",
+  f:[["§","A · Informazioni squadra/modulo"],
+     ["A0","A0. ID Squadra / Modulo","t",0,"Codice generico, es. SAR-01, SAR-02, anche per risorse di altri enti/organizzazioni."],
+     ["A1","A1. Provenienza","t",0,"Comando/Direzione VF di provenienza, altri enti, località."],["A2","A2. Nome squadra / modulo","t"],
+     ["A3","A3. Quantità personale n°","n"],["A4","A4. N° unità UU.CC. / K9","n"],
+     ["A5","A5. Tipologia assetto","sel",["Heavy","Medium","Light","Altro"]],["A6","A6. Classificata INSARAG/IRNAP/NAP?","yn"],
+     ["A7","A7. Ricerca tecnica","yn"],["A8","A8. Ricerca unità cinofile K9","yn"],["A9","A9. Soccorso","yn"],
+     ["A10","A10. Sanità / medici","yn",0,"Capacità medica/sanitaria avanzata (no TPSS)."],["A11","A11. Valutazione rischi / NBCR","yn"],
+     ["A12","A12. Ingegneri strutturisti","yn"],["A12n","A12. Strutturisti n°","n"],["A13","A13. Supporto RDC / Coordinamento","yn"],
+     ["A14","A14. Supporto UCC / SCC","yn"],["A15","A15. Altre capacità","ta",0,"Alte qualificazioni, specialità sanitarie, autosufficienza aggiuntiva, mezzi…"],
+     ["A16","A16. Data arrivo previsto","d"],["A17","A17. Ora arrivo previsto","h"],
+     ["A18","A18. Punto / luogo di ingresso","t",0,"CRA, DOA, CB, CRS, aeroporto, elisuperficie, porto ecc."],["A19","A19. Aeromobile / elicottero","t"],
+     ["§","B · Necessità logistiche"],
+     ["B1","B1. Autosufficienza acqua (giorni)","n"],["B2","B2. Autosufficienza cibo (giorni)","n"],
+     ["B3","B3. Serve assistenza per trasporto via terra?","yn"],["B4","B4. Serve assistenza per rifornimenti?","yn"],
+     ["B5","B5. Numero di persone da trasportare","n"],["B6","B6. Numero di cani","n"],["B7","B7. Attrezzatura (t)","n"],["B8","B8. Attrezzatura (m³)","n"],
+     ["B9","B9. Benzina (litri/giorno)","n"],["B10","B10. Diesel (litri/giorno)","n"],["B11","B11. Ossigeno da taglio","t"],["B12","B12. Propano da taglio","t"],
+     ["B13","B13. Ossigeno medicale","t"],["B14","B14. Spazio BoO / campo base (m²)","n"],["B15","B15. Altre richieste logistiche","ta"],
+     ["§","C · Contatti"],
+     ["C1","C1. Nome referente","t"],["C2","C2. Cellulare","t"],["C3","C3. Satellitare","t"],["C4","C4. E-mail","t"],
+     ["C11","C11. Indirizzo campo base / BoO","t"],["C12","C12. Frequenza o canale radio","t"],["C13","C13. Coordinate GPS campo base","gps",0,G_GPS],
+     ["cnome","Compilato da (nome e cognome)","t"],
+     ["§","D · Smobilitazione (Demob)"],
+     ["D1","D1. Data partenza stimata","d"],["D2","D2. Ora partenza stimata","h"],["D3","D3. Punto / luogo di partenza","t"],
+     ["D4","D4. Mezzo di trasporto / info volo","t"],["D5","D5. Serve trasporto via terra?","yn"],["D6","D6. Altre richieste / rifornimenti?","yn"],
+     ["D7","D7. Numero di persone","n"],["D8","D8. Numero di cani","n"],["D9","D9. Attrezzatura (t)","n"],["D10","D10. Attrezzatura (m³)","n"],
+     ["D11","D11. Assistenza per carico/scarico?","yn",0,"Es. muletto, autogru."],["D12","D12. Alloggio al punto di partenza?","yn"],["D13","D13. Altre richieste logistiche","ta"]]},
+"13":{a:"V", k:"form", t:"PACCHETTO DI ASSEGNAZIONE", s:"Pacchetto assegnazione", h:"N",
+  desc:"Pacchetto informativo per la squadra/modulo che riceve un'assegnazione. Si prepara e si invia direttamente alla squadra.",
+  f:[["§","A · Informazioni generali"],
+     ["A0","A.0 ID sito operativo","t",0,"Solo per l'assegnazione di un sito operativo. "+G_IDSITO],["A1","A.1 Squadra / modulo assegnata","t"],
+     ["A2","A.2 Data assegnazione","d"],["A3","A.3 Ora assegnazione","h"],["A4","A.4 Settore (codice)","t"],["A5","A.5 Città / Comune / Località","t"],
+     ["A6","A.6 Via, n° civico, frazione","t"],
+     ["A7","A.7 Coordinate sito (o angolo NO del settore)","gps",0,"Sito operativo oppure, se Assessment di Settore, quadrante superiore sinistro \"NO\". "+G_GPS],
+     ["A8","A.8 Coordinate angolo SE del settore","gps",0,"Angolo opposto in basso a destra \"SE\" dell'Assessment di Settore."],
+     ["A9","A.9 Descrizione aggiuntiva confini","ta"],
+     ["§","B · Informazioni assegnazione"],
+     ["F8","F.8 Destinazione d'uso","t",0,G_USO],["F9","F.9 Tipologia costruttiva","t",0,G_TIPC],["F10","F.10 Dimensioni, n° piani f.t., interrati…","t",0,G_DIM],
+     ["F11","F.11 Tipologia di collasso strutturale","ta",0,G_COLL],["B1","B.1 Attività ASR da svolgere","sel",["Livello 2","Livello 3","Livello 4","Livello 5"]],
+     ["B2","B.2 Orari rapportistica","multi",["01:00","03:00","04:00","05:00","07:00","10:00","11:00","13:00","15:00","16:00","17:00","19:00","22:00","23:00"],"Frequenza e orari per fornire i report al PCA/SCC/UCC."],
+     ["B3","B.3 Necessità logistiche e materiali","ta"],["B4","B.4 Viabilità / accessibilità al sito","ta"],["B5","B.5 Contatti rilevanti sul sito","ta",0,"Testimoni, proprietari, primi soccorritori ecc."],
+     ["B6","B.6 Altre attività da svolgere","ta"],["B7","B.7 Problemi di sicurezza / rischi e pericoli","ta"],
+     ["§","C · Allegati"],["C1","C.1 Rapporto area colpita / area vasta","yn"],["C2","C.2 Rapporto sito operativo","yn"],["C3","C.3 Rapporto sito operativo precedente","yn"],
+     ["C4","C.4 Foto / immagini","yn"],["foto","Foto e allegati","foto"],
+     ["§","D · Informazioni aggiuntive"],["D","Informazioni aggiuntive","ta"],
+     ["§","Z · Compilato da"],["Z1","Z.1 Nome cognome","t"],["Z2","Z.2 Qualifica / posizione","t"]]},
+"14":{a:"V", k:"form", t:"TRIAGE SITO OPERATIVO", s:"Triage sito operativo", h:"N", triage:true,
+  desc:"Serve a definire la priorità dei potenziali siti operativi. La categoria A–D viene suggerita in automatico.",
+  f:[["§","Informazioni edificio"],
+     ["E1","E1. ID Sito","t",0,G_IDSITO],["E2","E2. Coordinate GPS","gps",0,G_GPS],["E3","E3. Indirizzo","t"],
+     ["E4","E4. Descrizione dei confini del sito","ta",0,"Se non evidente dal marking. Es. ospedale formato da più edifici: indicarlo e fare uno schizzo."],
+     ["E5","E5. Destinazione d'uso","t",0,G_USO],["F9","F9. Tipologia costruttiva","t",0,G_TIPC],["F10","F10. Superficie (m x m)","t",0,G_DIM],
+     ["F11","F11. N° piani fuori terra","n"],["F12","F12. N° piani interrati","n"],
+     ["§","Vittime / dispersi"],
+     ["F4","F4. Vittime VIVE confermate dalla squadra","n",0,"Contatti diretti e confermati vivi."],
+     ["F5","F5. Il soccorso durerà meno di 12 ore?","yn",0,"Stima se il salvataggio si completa in un turno (12 h). Dettagli nel campo F15."],
+     ["F6","F6. Presunti dispersi vivi","n",0,"Esclusi F4 e F7. Nessuno = 0, sconosciuto = vuoto."],
+     ["F7","F7. Deceduti (stima)","n",0,"Nessuno = 0, sconosciuto = vuoto."],
+     ["F8","F8. Categoria Triage","sel",["A","B","C","D"],"A: vivi confermati, soccorso < 12 h · B: vivi confermati, > 12 h · C: dispersi non confermati · D: solo deceduti."],
+     ["F13","F13. Tipologia di collasso strutturale","ta",0,G_COLL],
+     ["§","F15 · Operazioni USAR necessarie"],
+     ["F15","Tipologie necessarie","multi",["A: Ricerca UU.CC. K9 / tecnica","B: Puntelli e supporti","C: Demolizione / frantumazione","D: Sollevamento / movimentazione","E: Lavoro su corda / in altezza","F: Necessità mediche"]],
+     ["F15d","Descrizione (personale, assetto, attrezzature, risorse, tempi)","ta"],
+     ["F16","F16. Rischi / pericoli / sicurezza","ta"],
+     ["§","Squadra e compilazione"],["F1","F1. ID Squadra / Modulo","t"],["F2","F2. Data","d"],["F3","F3. Ora","h"],
+     ["cnome","Compilato da","t"],["cqual","Qualifica / posizione","t"],
+     ["§","Schizzo sito operativo"],["sk","Schizzo","sk"],["foto","Foto","foto"]]},
+"15":{a:"V", k:"form", t:"RAPPORTO SITO OPERATIVO", s:"Rapporto sito operativo", h:"N",
+  desc:"Rapporto dell'attività di un periodo/turno di lavoro, anche per il passaggio di consegne.",
+  f:[["§","Informazioni edificio"],["E1","E1. ID Sito","t",0,G_IDSITO],["E2","E2. Coordinate GPS","gps",0,G_GPS],["E3","E3. Indirizzo","t"],["E4","E4. Descrizione dei confini del sito","ta"],
+     ["§","Rapporto sito operativo"],["G1","G1. Data inizio periodo","d"],["G2","G2. Ora inizio periodo","h"],["G3","G3. Durata periodo operativo","t",0,"Es. 12 ore."],
+     ["G4","G4. ID Squadra","t"],["G5","G5. ID 2ª Squadra","t"],["G6","G6. Livello operativo ASR","sel",["3","4","5"]],
+     ["G7","G7. Altre attività svolte sul sito","ta",0,"Es. rimozione macerie con AG, puntelli meccanici, lavori in quota/corda…"],
+     ["G8","G8. Risorse che possono essere liberate","ta"],["G9","G9. Rischi, pericoli e sicurezza sul sito","ta",0,"Bombole, rischio biologico, pericoli non rimovibili…"],
+     ["G10","G10. Contatti rilevanti sul sito","ta"],["G11","G11. N° Rapporto","n",0,"Numero progressivo se le operazioni continuano su più turni."],["G12","G12. Sito operativo completato?","yn"],
+     ["§","Pianificazione sito operativo"],["G13","G13. N° vittime disperse sul sito","n"],["G14","G14. Contatti con vittime vive / salvataggi in corso","n"],
+     ["G15","G15. Compilati tutti i moduli estricazione vittime?","yn"],["G16","G16. Piano d'azione prossimo periodo","ta"],
+     ["G17","G17. Necessità logistiche e altre informazioni","ta"],["G18","G18. Stima completamento – data","d"],["G19","G19. Stima completamento – ora","h"],
+     ["cnome","Compilato da","t"],["cqual","Qualifica / posizione","t"],
+     ["§","Schizzo sito operativo"],["sk","Schizzo","sk"],["foto","Foto","foto"]]},
+"16":{a:"V", k:"form", t:"ESTRICAZIONE VITTIMA", s:"Estricazione vittima", h:"N",
+  desc:"Informazioni della vittima estricata da consegnare al PCA/PCU/SCC/UCC. ID Sito + N° vittima = codice univoco.",
+  f:[["§","Identificazione"],["E1","E1. ID Sito","t",0,G_IDSITO],["V1","V1. N° vittima","n",0,"Progressivo per sito: 1 la prima, 2 la seconda…"],
+     ["E2","E2. Coordinate GPS punto estricazione","gps",0,G_GPS],["E3","E3. Indirizzo","t"],["G3","G3. ID Squadra / Modulo","t"],
+     ["V2","V2. Data estricazione","d"],["V3","V3. Ora estricazione","h"],
+     ["V4","V4. Altre informazioni della vittima","ta",0,"Solo se espressamente richieste e autorizzate dal responsabile dell'emergenza (nome, età stimata, genere, documento…)."],
+     ["§","Posizione della vittima"],["V5","V5. Piano / livello","t"],["V6","V6. Posizione nella struttura","t",0,"Es. cucina, camera da letto, con punto cardinale nel locale (N, SO…)."],
+     ["§","Estricazione"],["V7","V7. Tipologia di lavoro","sel",["Solo assistenza","Rimozione maceria leggera","ASR4","ASR5"]],
+     ["V8h","V8. Tempo estricazione – ore","n"],["V8m","V8. Tempo estricazione – minuti","n"],
+     ["V9","V9. Condizioni della vittima","sel",["Viva","Deceduta"]],["V10","V10. Lesioni riportate","sel",["Nessuna","Lievi","Critiche"]],
+     ["V11","V11. Vittima consegnata a","sel",["Famiglia / conoscente","Ambulanza","Squadra medica","Ospedale da campo / PMA","Elicottero","Ospedale","Mortuaria","Altro"]],
+     ["V12","V12. Chi ha preso in carico la vittima (nome e contatto)","ta"],["V13","V13. Altre informazioni (es. altre squadre)","ta"],
+     ["cnome","Compilato da","t"],["foto","Foto","foto"]]},
+"17":{a:"V", k:"form", t:"RAPPORTO SITUAZIONE EMERGENZA / SETTORE", s:"Situazione emergenza/settore", h:"N", sit:true,
+  desc:"Riepilogo delle operazioni dell'emergenza o di un settore. Con «Calcola dai moduli» i numeri si riempiono dai fogli dell'evento.",
+  f:[["§","Riferimento"],["tipo","Rapporto riferito a","sel",["Intera emergenza","Settore"]],["s3","ID Settore","t"],["s4","Nome settore","t"],
+     ["s5","Data inizio periodo","d"],["s6","Ora inizio","h"],["s7","Data fine periodo","d"],["s8","Ora fine","h"],
+     ["§","Squadre e siti"],["s9h","Squadre impegnate – Heavy","n"],["s9m","Squadre impegnate – Medium","n"],["s9l","Squadre impegnate – Light","n"],["s9a","Squadre impegnate – Altre","n"],
+     ["s10","Siti operativi identificati","n"],["s11a","Siti attivi","n"],["s11s","Siti in sospeso / da assegnare","n"],["s11c","Siti completati / chiusi","n"],
+     ["s12","Siti attivi ASR3","n"],["s13","Siti attivi ASR4","n"],["s14","Siti attivi ASR5","n"],
+     ["§","Vittime"],["s15p","Vittime recuperate – periodo","n"],["s15g","Vittime recuperate – generale","n"],["s16p","Vive – periodo","n"],["s16g","Vive – generale","n"],
+     ["s17p","Decedute – periodo","n"],["s17g","Decedute – generale","n"],
+     ["§","Situazione"],["s18","Altre attività in corso","ta"],["s19","Rischi o pericoli da segnalare","ta"],["s20","Sicurezza generale (security)","ta"],
+     ["§","Periodo operativo successivo"],["s21","Data inizio","d"],["s22","Ora inizio","h"],["s23","Data fine","d"],["s24","Ora fine","h"],
+     ["s25","Obiettivi / pianificazione","ta"],["s26h","Ulteriori squadre necessarie – Heavy","n"],["s26m","– Medium","n"],["s26l","– Light","n"],
+     ["s27","Risorse aggiuntive necessarie","ta"],["s28","Risorse disponibili per nuova assegnazione","ta"],["s29","Problemi di pianificazione da affrontare","ta"],
+     ["§","Squadre / moduli impegnati"],["sq","Squadre","rows",[["id","ID squadra"],["nome","Nome squadra"],["comm","Commenti"]]],
+     ["cnome","Compilato da","t"],["cqual","Qualifica / posizione","t"]]}
+};
+const ORDINE = {R:["00","01","02","03","04"], B:["05","06","07","10","11","20"], V:["08","09","12","13","14","15","16","17"]};
+const TESTATA = {
+  F:[["evento","Evento"],["area","Area"],["settore","Settore"],["sito","Sito / sub-sito"],["squadra","Squadra / modulo"],["compilatore","Compilatore"],["asr","ASR"],["triage","Triage"],["inizio","Inizio periodo operativo"],["fine","Fine periodo operativo"]],
+  C:[["area","Area"],["settore","Settore"],["sito","Sito / sub-sito"],["compilatore","Compilatore"],["asr","ASR"],["triage","Triage"],["fine","Fine periodo operativo"]],
+  V:[["evento","Evento"],["area","Area"],["settore","Settore"],["sito","Sito / sub-sito"],["inizio","Inizio periodo operativo"]],
+  N:[["evento","Evento"]]
+};
+
+/* =====================================================================
+   SGO USAR – APP
+   Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
+   CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
+   ===================================================================== */
+const VERSIONE = "1.0";
+const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
+/* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
+const DEMO = !/github\.io$|^localhost$|^127\./.test(location.hostname);
+const MESI = ["GEN","FEB","MAR","APR","MAG","GIU","LUG","AGO","SET","OTT","NOV","DIC"];
+
+/* ---------- archivio locale ---------- */
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+};
+let DB = store.get("sgo.db") || null;
+let ME = store.get("sgo.me") || null;
+const uid = (p) => (p||"") + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const now = () => Date.now();
+function saveDB(){ if(!store.set("sgo.db", DB)) toast("⚠️ Memoria piena: togli qualche foto"); }
+
+/* ---------- utilità ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = (n) => String(n).padStart(2,"0");
+function fDT(ts){ if(!ts) return ""; const d=new Date(ts); return pad(d.getDate())+" "+MESI[d.getMonth()]+" "+pad(d.getHours())+":"+pad(d.getMinutes()); }
+function fD(v){ if(!v) return ""; const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[3])+" "+MESI[+m[2]-1]+" "+m[1] : v; }
+function fDTL(v){ if(!v) return ""; const d=new Date(v); return isNaN(d) ? v : fDT(d.getTime()); }
+function isoLocal(ts){ const d=new Date(ts); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes()); }
+function toast(t){ const e=document.createElement("div"); e.className="toast"; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),2600); }
+function sheet(html){ const o=document.createElement("div"); o.className="ov"; o.innerHTML='<div class="sheet">'+html+'</div>';
+  o.addEventListener("click",ev=>{ if(ev.target===o) o.remove(); }); document.body.appendChild(o); return o; }
+function ask(msg, fn){ const o=sheet(`<h2>Sei sicuro?</h2><p style="color:var(--text);font-size:15px">${esc(msg)}</p>
+  <div class="row"><button class="btn" id="akNo">ANNULLA</button><button class="btn pri" id="akSi">CONFERMA</button></div>`);
+  o.querySelector("#akNo").onclick=()=>o.remove(); o.querySelector("#akSi").onclick=()=>{ o.remove(); fn(); }; }
+function closeSheets(){ document.querySelectorAll(".ov").forEach(o=>o.remove()); }
+const M = (id) => MODULI[id];
+const col = (id) => AREE[M(id).a].col;
+
+/* ---------- dati di esempio per l'anteprima ---------- */
+function demoSeed(){
+  const t = now(), ev = {id:"EV-DEMO", nome:"ESERCITAZIONE CROLLO – Cagliari", tipo:"Esercitazione", luogo:"Cagliari, Via dei Giudicati",
+    area:"Cagliari Sud", settore:"A", squadra:"USAR-M SAR-01", inizio:isoLocal(t-5*3600e3), fine:isoLocal(t+7*3600e3), stato:"aperto", cr:t-5*3600e3};
+  const H = {evento:ev.nome, area:ev.area, settore:"A", sito:"A-1", squadra:ev.squadra, compilatore:"Rossi M.", asr:"3", triage:"A", inizio:ev.inizio, fine:ev.fine};
+  const D = (mod,num,extra) => Object.assign({id:"D-"+mod+"-"+num+"-demo", ev:ev.id, mod, num, head:Object.assign({},H), f:{}, ck:{}, rows:[], ver:1, upd:t-3600e3, by:"Rossi M.", hist:[{at:t-3600e3,by:"Rossi M.",w:"Creato"}]}, extra||{});
+  const docs = [
+    D("00",1,{ck:{"0":{on:1,by:"Rossi M.",at:t-4.5*3600e3},"1":{on:1,by:"Rossi M.",at:t-4.4*3600e3},"3":{on:1,by:"Rossi M.",at:t-4*3600e3,nt:"Delegata a CS Serra"},"13":{on:1,by:"Rossi M.",at:t-3.9*3600e3}}}),
+    D("05",1,{rows:[
+      {id:"r1",dt:isoLocal(t-4.8*3600e3),by:"Rossi M.",at:t-4.8*3600e3,v:{att:"Arrivo sul posto modulo USAR-M SAR-01 (14 unità, 2 K9). Contatto con ROS."}},
+      {id:"r2",dt:isoLocal(t-4.2*3600e3),by:"Rossi M.",at:t-4.2*3600e3,v:{att:"Installato posto di coordinamento in Piazza Garibaldi. Avvio ASR2 settore A."}},
+      {id:"r3",dt:isoLocal(t-2.1*3600e3),by:"Serra G.",at:t-2.1*3600e3,v:{att:"K9 segnala presenza su sito A-1 lato N, piano terra. Avvio ASR3."}}]}),
+    D("06",1,{rows:[{id:"r1",dt:isoLocal(t-3*3600e3),by:"Rossi M.",at:t-3*3600e3,v:{dec:"Priorità al sito A-1 (triage A). Sito A-2 in attesa di puntellatura.",resp:"Rossi M. – Capo modulo"}}]}),
+    D("07",1,{rows:[{id:"r1",dt:isoLocal(t-1.5*3600e3),by:"Serra G.",at:t-1.5*3600e3,v:{sq:"SAR-01 SQ1",loc:"39.21712, 9.11358",sesso:"F",gen:"N.D.",start:"G",les:"Trauma arto inferiore",test:"2 h",sqx:"",nvx:""}}]}),
+    D("14",1,{f:{E1:"A-1",E2:"39.21712, 9.11358",E3:"Via dei Giudicati 12",E5:"Abitazione",F9:"Muratura",F11:"3",F4:"1",F5:"si",F6:"2",F7:"0",F8:"A",F15:["A: Ricerca UU.CC. K9 / tecnica","B: Puntelli e supporti"],F1:"SAR-01",cnome:"Serra G."}}),
+    D("09",1,{f:{num:"1",idsito:"A-1",cn:"Bianchi Anna",sesso:"F",eta:"34",loc:"Cucina",pft:"1",rinv:"no"}}),
+    D("13",1,{f:{A0:"A-1",A1:"SAR-01 SQ2",A4:"A",A5:"Cagliari",A6:"Via dei Giudicati 12",B1:"Livello 3",B2:["07:00","13:00","19:00"],B7:"Cornicione pericolante lato strada"}, ext:{da:"PCU – Ing. Melis", at:t-2.5*3600e3}})
+  ];
+  return {eventi:[ev], docs, ver:1};
+}
+/* chi apre per la prima volta da un link ricevuto (terzi) parte vuoto */
+if(!DB){ DB = (!DEMO || /#[pd]=/.test(location.hash)) ? {eventi:[], docs:[], ver:1} : demoSeed(); saveDB(); }
+let TOKEN = store.get("sgo.tk");            // accesso operatore (30 giorni)
+let LINK  = store.get("sgo.link");          // accesso ospite a un solo foglio {doc,k}
+let DIRTY = store.get("sgo.dirty") || {};   // modifiche da inviare (anche offline)
+let SYNC  = store.get("sgo.sync")  || {};   // ultimo aggiornamento ricevuto per evento
+let NET = "ok", NUOVI = false;
+
+/* ---------- navigazione ---------- */
+let NAV = [];          // pila di schermate
+let CUR = null;        // schermata attuale {v, ...}
+function go(v, p, replace){ if(CUR && !replace) NAV.push(CUR); CUR = Object.assign({v}, p||{}); render(); $("#main").scrollTop=0; }
+function goBack(){ CUR = NAV.pop() || {v:"eventi"}; render(); }
+function evById(id){ return DB.eventi.find(e=>e.id===id); }
+function docById(id){ return DB.docs.find(d=>d.id===id); }
+function docsOf(ev, mod){ return DB.docs.filter(d=>d.ev===ev && (!mod || d.mod===mod) && !d.del).sort((a,b)=>a.num-b.num); }
+
+function statoRete(){
+  const n = Object.keys(DIRTY).length, el = $("#evStat"); if(!el) return;
+  const [c,t] = DEMO ? ["var(--amber)","anteprima"] : NET==="off" ? ["var(--red2)", n?"offline · "+n+" in attesa":"offline"] : n ? ["var(--amber)","⏳ invio "+n+"…"] : NUOVI ? ["#229ed9","🔄 novità"] : ["var(--green)","in linea"];
+  el.innerHTML = '<span class="dot" style="background:'+c+'"></span>'+t;
+}
+function render(){
+  const v = CUR.v, main = $("#main"); $("#bar").innerHTML = "";
+  const ev = CUR.ev ? evById(CUR.ev) : null;
+  $("#evbar").hidden = !(ev && v!=="eventi");
+  if(ev){ $("#evTitle").textContent = ev.nome; statoRete(); }
+  if(v==="ospite") return vOspite(main);
+  if(!ME && v!=="import") return vLogin(main);
+  if(ME && ME.ruolo==="ext" && LINK && !["doc","import"].includes(v)) { CUR={v:"doc", ev:(docById(LINK.doc)||{}).ev, doc:LINK.doc}; if(!CUR.ev) return vOspite(main); }
+  ({eventi:vEventi, evento:vEvento, modulo:vModulo, doc:vDoc, import:vImport})[v](main, ev);
+}
+
+/* ---------- ACCESSO ---------- */
+function vLogin(main){
+  main.innerHTML = `<div class="wrap" style="padding-top:22px">
+    <img src="logo-usar.png" style="display:block;width:96px;height:96px;margin:0 auto;object-fit:contain">
+    <h1 class="pg" style="text-align:center">SGO <span style="color:var(--red2)">USAR</span></h1>
+    <p class="sub" style="text-align:center">Sistema di Gestione Operativa · Moduli digitali</p>
+    <div class="card">
+      <div class="fld"><label class="lb">Nome e cognome</label><input class="in" id="lgN" placeholder="es. Rossi Mario" autocomplete="name"></div>
+      <div class="fld"><label class="lb">Qualifica / funzione</label><input class="in" id="lgQ" placeholder="es. Capo squadra, Logistica…"></div>
+      <div class="fld"><label class="lb">PIN squadra</label><input class="in" id="lgP" inputmode="numeric" placeholder="in anteprima: 2026" style="letter-spacing:3px"></div>
+      <button class="btn pri blk" onclick="doLogin()">ENTRA</button>
+      <p class="sub" style="margin:12px 0 0;font-size:12.5px">Il tuo nome viene scritto in automatico come compilatore e accanto a ogni cosa che aggiungi.</p>
+    </div>${footer()}</div>`;
+}
+function doLogin(){
+  const n=$("#lgN").value.trim(), q=$("#lgQ").value.trim(), p=$("#lgP").value.trim();
+  if(!n) return toast("Scrivi il tuo nome");
+  if(DEMO){ if(p!=="2026") return toast("PIN non corretto (anteprima: 2026)"); ME={nome:n, qual:q, ruolo:"usar"}; store.set("sgo.me",ME); return go("eventi",{},true); }
+  toast("Verifico il PIN…");
+  api("login",{pin:p, nome:n, qual:q}).then(r=>{
+    if(!r.ok) return toast(r.errore||"Accesso non riuscito");
+    TOKEN=r.token; store.set("sgo.tk",TOKEN); LINK=null; store.set("sgo.link",null);
+    ME={nome:n, qual:q, ruolo:"usar"}; store.set("sgo.me",ME); go("eventi",{},true); pullEventi();
+  }).catch(()=>toast("Nessuna rete: riprova quando c'è segnale"));
+}
+function sigla(){ if(!ME) return ""; const p=ME.nome.split(/\s+/); return p.length>1 ? p[0]+" "+p[1][0]+"." : p[0]; }
+
+/* ---------- EVENTI ---------- */
+function vEventi(main){
+  const ev = DB.eventi.slice().sort((a,b)=>(a.stato==="chiuso")-(b.stato==="chiuso") || b.cr-a.cr);
+  main.innerHTML = `<div class="wrap">
+    <h1 class="pg">Eventi</h1><p class="sub">Ciao <b>${esc(ME.nome)}</b>. Apri un evento o creane uno nuovo: tutti i moduli si legano all'evento.</p>
+    ${ev.map(e=>{ const n=docsOf(e.id).length; return `<button class="li" onclick="go('evento',{ev:'${e.id}'})" style="--c:${e.stato==="chiuso"?"#4a5868":"var(--red)"}">
+      <span class="ic">${e.tipo==="Esercitazione"?"ES":"IN"}</span><span class="tx"><b>${esc(e.nome)}</b>
+      <span>${esc(e.luogo||"")} · ${n} fogli · ${e.stato==="chiuso"?"chiuso":"aperto "+fDTL(e.inizio)}</span></span><span class="ar">›</span></button>`; }).join("") || '<div class="empty">Nessun evento</div>'}
+    <button class="btn pri blk" style="margin-top:8px" onclick="nuovoEvento()">＋ NUOVO EVENTO</button>
+    <button class="btn blk" style="margin-top:8px" onclick="incollaLink()">📥 HO RICEVUTO UN MODULO (incolla link)</button>
+    ${footer()}</div>`;
+}
+function nuovoEvento(e){
+  e = e || {nome:"",tipo:"Intervento",luogo:"",area:"",settore:"",squadra:"USAR-M SAR-01",inizio:isoLocal(now()),fine:""};
+  const o = sheet(`<h2>${e.id?"Modifica evento":"Nuovo evento"}</h2><p>Questi dati riempiono da soli la testata di tutti i moduli.</p>
+    ${fIn("neN","Nome evento",e.nome,"es. SISMA – Comune di …")}
+    <div class="fld"><label class="lb">Tipo</label><div class="seg" id="neT">${["Intervento","Esercitazione"].map(x=>`<button class="${e.tipo===x?"on":""}" onclick="segOne(this)">${x}</button>`).join("")}</div></div>
+    ${fIn("neL","Luogo / comune",e.luogo)}<div class="row">${fIn("neA","Area",e.area)}${fIn("neS","Settore",e.settore)}</div>
+    ${fIn("neQ","Squadra / modulo",e.squadra)}
+    <div class="row"><div class="fld"><label class="lb">Inizio periodo operativo</label><input class="in" type="datetime-local" id="neI" value="${esc(e.inizio)}"></div>
+    <div class="fld"><label class="lb">Fine periodo operativo</label><input class="in" type="datetime-local" id="neF" value="${esc(e.fine)}"></div></div>
+    <button class="btn pri blk" id="neOk">${e.id?"SALVA":"CREA EVENTO"}</button>`);
+  o.querySelector("#neOk").onclick = () => {
+    const x = {nome:$("#neN").value.trim(), tipo:(o.querySelector("#neT .on")||{}).textContent||"Intervento", luogo:$("#neL").value.trim(), area:$("#neA").value.trim(),
+      settore:$("#neS").value.trim(), squadra:$("#neQ").value.trim(), inizio:$("#neI").value, fine:$("#neF").value};
+    if(!x.nome) return toast("Scrivi il nome dell'evento");
+    if(e.id){ Object.assign(e,x); e.upd=now(); saveDB(); segna("EV:"+e.id); o.remove(); render(); return; }
+    const ne = Object.assign({id:uid("EV-"), stato:"aperto", cr:now(), upd:now()}, x); DB.eventi.push(ne); saveDB(); segna("EV:"+ne.id); o.remove(); go("evento",{ev:ne.id});
+  };
+}
+const fIn = (id,l,v,ph) => `<div class="fld"><label class="lb">${l}</label><input class="in" id="${id}" value="${esc(v||"")}" placeholder="${esc(ph||"")}"></div>`;
+function segOne(b){ b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); }
+
+/* ---------- EVENTO (indice a colori) ---------- */
+function vEvento(main, ev){
+  if(!DEMO && CUR._p!==ev.id){ CUR._p=ev.id; pullDocs(ev.id); }
+  const all = docsOf(ev.id);
+  const rowsOf = (m) => all.filter(d=>d.mod===m).reduce((s,d)=>s+d.rows.filter(r=>!r.del).length,0);
+  const disp = all.filter(d=>d.mod==="09" && d.f.rinv!=="si").length;
+  const siti = new Set(all.filter(d=>["14","15","16"].includes(d.mod)).map(d=>d.f.E1).filter(Boolean)).size;
+  main.innerHTML = `<div class="wrap">
+    <h1 class="pg">${esc(ev.nome)}</h1>
+    <p class="sub">${esc(ev.luogo||"")}${ev.area?" · Area "+esc(ev.area):""}${ev.settore?" · Settore "+esc(ev.settore):""} · ${esc(ev.squadra||"")}<br>
+      Periodo: ${fDTL(ev.inizio)||"—"} → ${fDTL(ev.fine)||"—"} ${ev.stato==="chiuso"?'<span class="tag ok">CHIUSO</span>':""}</p>
+    <div class="kpi"><div><b>${rowsOf("07")}</b><span>VITTIME</span></div><div><b>${disp}</b><span>DISPERSI</span></div>
+      <div><b>${siti}</b><span>SITI</span></div><div><b>${rowsOf("06")}</b><span>DECISIONI</span></div></div>
+    ${["R","B","V"].map(a=>`<div class="area" style="border-color:${AREE[a].col}55">
+      <div class="ah" style="color:${AREE[a].col}"><i style="background:${AREE[a].col}"></i>${AREE[a].nome}<span style="color:var(--muted);font-weight:700;letter-spacing:0;font-size:12px">· ${AREE[a].sub}</span></div>
+      <div class="grid">${ORDINE[a].map(id=>{ const n=all.filter(d=>d.mod===id).length, m=M(id);
+        return `<button class="tile" style="--c:${AREE[a].col}" onclick="apriModulo('${ev.id}','${id}')">${n?`<span class="badge">${n}</span>`:""}
+          <div class="n">SGO ${id}</div><div class="t">${esc(m.s)}</div><div class="k">${{check:"Checklist",reg:"Registro",form:"Scheda"}[m.k]}</div></button>`; }).join("")}</div></div>`).join("")}
+    <div class="card"><h3>📦 Evento</h3>
+      <button class="btn blk" onclick="fascicolo('${ev.id}')">🖨️ FASCICOLO COMPLETO (tutti i moduli in un PDF)</button>
+      <div class="row" style="margin-top:8px"><button class="btn sm" onclick="nuovoEvento(evById('${ev.id}'))">✏️ Modifica dati</button>
+      <button class="btn sm" onclick="chiudiEvento('${ev.id}')">${ev.stato==="chiuso"?"🔓 Riapri":"🔒 Chiudi evento"}</button></div>
+    </div>${footer()}</div>`;
+}
+function chiudiEvento(id){ const e=evById(id); e.stato = e.stato==="chiuso"?"aperto":"chiuso"; e.upd=now(); saveDB(); segna("EV:"+id); render(); toast(e.stato==="chiuso"?"Evento chiuso: resta consultabile":"Evento riaperto"); }
+
+/* Registri e checklist: un foglio per periodo; schede: lista di fogli */
+function apriModulo(evId, mod){
+  const ds = docsOf(evId, mod);
+  if(M(mod).k!=="form" && ds.length===1) return go("doc",{ev:evId, doc:ds[0].id});
+  if(!ds.length) return nuovoFoglio(evId, mod);
+  go("modulo",{ev:evId, mod});
+}
+function vModulo(main, ev){
+  const mod = CUR.mod, m = M(mod), ds = docsOf(ev.id, mod), c = col(mod);
+  main.innerHTML = `<div class="wrap">
+    <h1 class="pg"><span style="color:${c}">SGO ${mod}</span> · ${esc(m.s)}</h1>
+    <p class="sub">${esc(m.desc || (m.k==="reg"?"Un foglio per periodo operativo: le righe si aggiungono senza limiti, il PDF crea le pagine da solo.":"Un foglio per periodo operativo o per funzione."))}</p>
+    ${ds.map(d=>`<button class="li" style="--c:${c}" onclick="go('doc',{ev:'${ev.id}',doc:'${d.id}'})"><span class="ic">${d.num}</span>
+      <span class="tx"><b>${esc(titoloDoc(d))}</b><span>agg. ${fDT(d.upd)} · ${esc(d.by||"")}${d.ext?` <span class="tag ext">DA ${esc(d.ext.da)}</span>`:""}</span></span><span class="ar">›</span></button>`).join("")}
+    ${footer()}</div>`;
+  $("#bar").innerHTML = `<button class="fab" onclick="nuovoFoglio('${ev.id}','${mod}')">＋ NUOVO FOGLIO</button>`;
+}
+function titoloDoc(d){
+  const m=M(d.mod), f=d.f||{};
+  if(d.mod==="09") return "Disperso n° "+(f.num||d.num)+(f.cn?" – "+f.cn:"");
+  if(d.mod==="16") return "Vittima "+(f.E1||"?")+"/"+(f.V1||d.num)+(f.V9?" – "+f.V9:"");
+  if(["14","15"].includes(d.mod)) return m.s+" "+(f.E1?"sito "+f.E1:"n° "+d.num);
+  if(d.mod==="13") return "Assegnazione "+(f.A0||"")+(f.A1?" → "+f.A1:"")+(!f.A0&&!f.A1?"n° "+d.num:"");
+  if(d.mod==="08") return "Intervista n° "+d.num+(f.icn?" – "+f.icn:"");
+  if(m.k==="reg") return "Foglio "+d.num+" · "+d.rows.filter(r=>!r.del).length+" righe";
+  if(m.k==="check") return "Foglio "+d.num+" · "+Object.values(d.ck).filter(x=>x.on).length+" spunte";
+  return m.s+" n° "+d.num;
+}
+function nuovoFoglio(evId, mod, from){
+  const ev = evById(evId), ds = docsOf(evId, mod);
+  const num = ds.reduce((m,d)=>Math.max(m,d.num),0)+1;
+  const head = {evento:ev.nome, area:ev.area, settore:ev.settore, sito:"", squadra:ev.squadra, compilatore:sigla(), asr:"", triage:"", inizio:ev.inizio, fine:ev.fine};
+  const d = {id:uid("D-"), ev:evId, mod, num, head, f:{}, ck:{}, rows:[], ver:1, upd:now(), by:sigla(), hist:[{at:now(),by:sigla(),w:"Creato foglio "+num}]};
+  if(from){ d.head = Object.assign({}, from.head, {compilatore:sigla()}); if(M(mod).k==="form") d.f = JSON.parse(JSON.stringify(from.f)); d.hist[0].w="Duplicato dal foglio "+from.num; }
+  DB.docs.push(d); saveDB(); go("doc",{ev:evId, doc:d.id}, CUR && CUR.v==="doc");
+}
+
+/* ---------- FOGLIO (editor) ---------- */
+let saveT = null;
+function touch(d, what){
+  d.upd = now(); d.by = sigla(); d.ver = (d.ver||1)+1;
+  const last = d.hist[d.hist.length-1];
+  if(!(last && last.by===d.by && last.w===what && now()-last.at<10*60e3)) d.hist.push({at:now(), by:d.by, w:what});
+  clearTimeout(saveT); saveT = setTimeout(saveDB, 300);
+  segna(d.id);
+}
+function vDoc(main, ev){
+  const d = docById(CUR.doc); if(!d) return goBack();
+  const m = M(d.mod), c = col(d.mod);
+  let body = "";
+  if(m.k==="check") body = docCheck(d,m,c);
+  if(m.k==="reg")   body = docReg(d,m,c);
+  if(m.k==="form")  body = docForm(d,m,c);
+  main.innerHTML = `<div class="wrap" style="--c:${c}">
+    <h1 class="pg"><span style="color:${c}">SGO ${d.mod}</span> · ${esc(m.s)} <span style="color:var(--muted);font-size:15px">· foglio ${d.num}</span></h1>
+    <p class="sub">${d.ext?`<span class="tag ext">RICEVUTO DA ${esc(d.ext.da)}</span> `:""}Ultima modifica ${fDT(d.upd)} · ${esc(d.by)} · salvataggio automatico ✓</p>
+    ${testata(d,m)}${body}
+    <button class="btn sm" style="margin-top:6px" onclick="storico('${d.id}')">🕓 Chi ha scritto cosa (${d.hist.length})</button>
+    ${footer()}</div>`;
+  $("#bar").innerHTML = `<div class="actbar"><div class="wrap">
+    <button onclick="condividi('${d.id}')" class="pri"><b>${ME.ruolo==="ext"?"✅":"📤"}</b>${ME.ruolo==="ext"?"HO FINITO":"INVIA"}</button>
+    <button onclick="stampa(['${d.id}'])"><b>🖨️</b>PDF</button>
+    ${ME.ruolo==="ext"?"":`<button onclick="nuovoFoglio('${d.ev}','${d.mod}',docById('${d.id}'))"><b>⧉</b>DUPLICA</button>
+    <button onclick="go('modulo',{ev:'${d.ev}',mod:'${d.mod}'})"><b>🗂️</b>FOGLI</button>`}</div></div>`;
+  if(m.k==="reg") $("#bar").insertAdjacentHTML("beforeend", `<button class="fab" onclick="riga('${d.id}')">＋ RIGA</button>`);
+  bindDoc(d, m);
+}
+function testata(d,m){
+  const fs = TESTATA[m.h]; if(!fs) return "";
+  const sm = [d.head.sito&&"Sito "+d.head.sito, d.head.compilatore].filter(Boolean).join(" · ");
+  const ext = m.extra ? `<div class="row">${m.extra.map(([k,l])=>`<div class="fld"><label class="lb">${l}</label><input class="in" data-f="${k}" value="${esc(d.f[k]||"")}"></div>`).join("")}</div>` : "";
+  return `<details class="hd"${m.h==="N"?"":""}><summary>🧾 Testata <span class="sm">${esc(sm||"compilata dall'evento")}</span></summary><div class="bd">
+    <div class="row">${fs.map(([k,l])=>{ const t = (k==="inizio"||k==="fine")?"datetime-local":"text";
+      return `<div class="fld"><label class="lb">${l}</label><input class="in" type="${t}" data-h="${k}" value="${esc(d.head[k]||"")}"></div>`; }).join("")}</div>${ext}
+    <p class="sub" style="font-size:12px">Evento, area, settore, squadra e periodo arrivano dall'evento: qui puoi cambiarli solo per questo foglio.</p></div></details>`;
+}
+
+/* checklist */
+function docCheck(d,m,c){
+  let i=0; const tot = m.sez.reduce((s,x)=>s+x[1].length,0), on = Object.values(d.ck).filter(x=>x.on).length;
+  return `<div class="card"><div style="display:flex;font-weight:800;font-size:13.5px"><span>Completamento</span><span style="margin-left:auto;font-family:ui-monospace,monospace">${on}/${tot}</span></div>
+    <div class="prog"><i style="width:${Math.round(on/tot*100)}%"></i></div>
+    ${m.sez.map(([t,items])=>`<div class="sec" style="--c:${c}">${esc(t)}</div>`+items.map(it=>{ const k=String(i++), s=d.ck[k]||{};
+      return `<div class="ck ${s.on?"on":""}" onclick="spunta('${d.id}','${k}')"><span class="bx">${s.on?"✓":""}</span>
+        <span class="lt">${esc(it)}${s.on?`<span class="who">✓ ${esc(s.by)} · ${fDT(s.at)}</span>`:""}${s.nt?`<span class="nt">📝 ${esc(s.nt)}</span>`:""}</span>
+        <button class="ed" onclick="event.stopPropagation();notaCk('${d.id}','${k}')">✎</button></div>`; }).join("")).join("")}
+  </div><div class="card"><div class="fld" style="margin:0"><label class="lb">${esc(m.note)}</label><textarea class="in" data-f="note">${esc(d.f.note||"")}</textarea></div></div>`;
+}
+function spunta(id,k){ const d=docById(id); const s=d.ck[k]||{}; d.ck[k] = s.on ? Object.assign(s,{on:0,at:now(),by:sigla()}) : Object.assign(s,{on:1,at:now(),by:sigla()});
+  touch(d, s.on?"Spunta voce "+(+k+1):"Tolta spunta voce "+(+k+1)); render(); }
+function notaCk(id,k){ const d=docById(id); const s=d.ck[k]||{};
+  const o=sheet(`<h2>Nota sulla voce</h2><p>Es. "Delegata a CS Serra", "richiesto alle 14:20"…</p><textarea class="in" id="ntx">${esc(s.nt||"")}</textarea>
+    <button class="btn pri blk" style="margin-top:10px" id="ntOk">SALVA NOTA</button>`);
+  o.querySelector("#ntOk").onclick=()=>{ s.nt=$("#ntx").value.trim(); s.at=s.at||now(); d.ck[k]=s; touch(d,"Nota voce "+(+k+1)); o.remove(); render(); }; }
+
+/* registro */
+function docReg(d,m,c){
+  const rs = d.rows.filter(r=>!r.del).slice().sort((a,b)=>(a.dt||"").localeCompare(b.dt||"") || a.at-b.at);
+  const lab = Object.fromEntries(m.col.map(x=>[x[0],x[1]]));
+  return `<div class="card" style="padding:10px"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:2px 4px 10px">
+      <span>${rs.length} righe</span><span style="margin-left:auto;color:var(--muted);font-weight:600">tocca una riga per modificarla</span></div>
+    ${rs.map((r,i)=>{ const vals = m.col.filter(([k])=>r.v[k]).map(([k,l,t])=>`${m.col.length>1?`<small>${esc(l)}</small>`:""}${esc(t==="dt"?fDTL(r.v[k]):r.v[k])}`).join("");
+      return `<div class="rg" style="--c:${c}" onclick="riga('${d.id}','${r.id}')"><div class="rh"><span class="nn">${i+1}</span>${m.noDt?"":`<span class="tm">${fDTL(r.dt)}</span>`}<span class="by">${esc(r.by)}${r.ext?" · ext":""}</span></div>
+        <div class="rv">${vals||'<span style="color:var(--muted)">—</span>'}</div></div>`; }).join("") || '<div class="empty">Ancora nessuna riga.<br>Premi <b>＋ RIGA</b>: numero, data e ora si mettono da soli.</div>'}</div>`;
+}
+function riga(id, rid){
+  const d=docById(id), m=M(d.mod), r = rid ? d.rows.find(x=>x.id===rid) : {id:uid("r"), dt:isoLocal(now()), v:{}};
+  const o = sheet(`<h2>${rid?"Modifica riga":"Nuova riga"} · ${esc(m.s)}</h2>
+    ${m.noDt?"":`<div class="fld"><label class="lb">${esc(m.dtl||"Giorno, mese, ora")}</label><div class="inrow"><input class="in" type="datetime-local" id="rwDt" value="${esc(r.dt)}"><button class="mini amb" onclick="document.getElementById('rwDt').value=isoLocal(now())">ORA</button></div></div>`}
+    ${m.col.map(f=>campo(f, r.v[f[0]], "rw")).join("")}
+    <button class="btn pri blk" id="rwOk">${rid?"SALVA":"AGGIUNGI RIGA"}</button>
+    ${rid?`<button class="btn blk" style="margin-top:8px;color:var(--red2)" id="rwDel">🗑️ Elimina riga</button>`:""}`);
+  bindFields(o, r.v, ()=>{}, "rw");
+  o.querySelector("#rwOk").onclick = () => {
+    if(!m.noDt) r.dt = $("#rwDt").value;
+    if(!Object.values(r.v).some(x=>x && String(x).trim())) return toast("Scrivi almeno un campo");
+    r.at = now(); r.by = rid ? r.by : sigla(); if(rid) r.ed = sigla();
+    if(!rid) d.rows.push(r); touch(d, rid?"Modificata riga":"Aggiunta riga"); o.remove(); render();
+    setTimeout(()=>{ $("#main").scrollTop = rid ? $("#main").scrollTop : 1e6; }, 30);
+  };
+  if(rid) o.querySelector("#rwDel").onclick = () => { ask("Eliminare la riga? Resta nello storico.",()=>{ r.del=1; r.at=now(); touch(d,"Eliminata riga"); o.remove(); render(); }); };
+  const first = o.querySelector("textarea,input:not([type=datetime-local])"); if(first && !rid) setTimeout(()=>first.focus(),150);
+}
+
+/* scheda */
+function docForm(d,m,c){
+  let html = "", open = false;
+  m.f.forEach(f=>{
+    if(f[0]==="§"){ if(open) html += "</div>"; html += `<div class="card"><div class="sec" style="--c:${c}">${esc(f[1])}</div>`; open = true; return; }
+    if(!open){ html += '<div class="card">'; open = true; }
+    html += campo(f, d.f[f[0]], "f");
+    if(f[0]==="F8" && m.triage) html += `<div id="trSug"></div>`;
+  });
+  if(open) html += "</div>";
+  if(m.sit) html = `<button class="btn amb blk" style="margin-bottom:12px" onclick="calcolaSit('${d.id}')">🧮 CALCOLA DAI MODULI DELL'EVENTO</button>` + html;
+  return html;
+}
+
+/* ---------- CAMPI ---------- */
+function campo(f, v, ns){
+  const [k,l,t,o,g] = f, id = ns+"_"+k;
+  const help = g ? `<button class="help" type="button" onclick="guida(${esc(JSON.stringify(l))},${esc(JSON.stringify(g))})">?</button>` : "";
+  const L = `<label class="lb" for="${id}">${esc(l)}${help}</label>`;
+  v = v==null ? "" : v;
+  switch(t){
+    case "ta": return `<div class="fld">${L}<textarea class="in" id="${id}" data-f="${k}">${esc(v)}</textarea></div>`;
+    case "n":  return `<div class="fld">${L}<input class="in" id="${id}" data-f="${k}" inputmode="decimal" value="${esc(v)}"></div>`;
+    case "d":  return `<div class="fld">${L}<div class="inrow"><input class="in" type="date" id="${id}" data-f="${k}" value="${esc(v)}"><button class="mini" type="button" data-now="d" data-t="${id}">OGGI</button></div></div>`;
+    case "h":  return `<div class="fld">${L}<div class="inrow"><input class="in" type="time" id="${id}" data-f="${k}" value="${esc(v)}"><button class="mini" type="button" data-now="h" data-t="${id}">ORA</button></div></div>`;
+    case "dt": return `<div class="fld">${L}<div class="inrow"><input class="in" type="datetime-local" id="${id}" data-f="${k}" value="${esc(v)}"><button class="mini" type="button" data-now="dt" data-t="${id}">ORA</button></div></div>`;
+    case "yn": return `<div class="fld">${L}<div class="seg yn" data-f="${k}" data-k="yn"><button type="button" class="si ${v==="si"?"on":""}" data-v="si">SÌ</button><button type="button" class="no ${v==="no"?"on":""}" data-v="no">NO</button></div></div>`;
+    case "sel":return `<div class="fld">${L}<div class="seg" data-f="${k}" data-k="sel">${o.map(x=>`<button type="button" class="${v===x?"on":""}" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`;
+    case "multi": const a = Array.isArray(v)?v:[]; return `<div class="fld">${L}<div class="seg" data-f="${k}" data-k="multi">${o.map(x=>`<button type="button" class="${a.includes(x)?"on":""}" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`;
+    case "gps": return `<div class="fld">${L}<div class="inrow"><input class="in" id="${id}" data-f="${k}" value="${esc(v)}" placeholder="39.2171, 9.1135" inputmode="decimal">
+        <button class="mini amb" type="button" data-gps="${id}">📍</button><button class="mini" type="button" onclick="openConv('${id}')">🌐</button></div></div>`;
+    case "foto": const ph = Array.isArray(v)?v:[]; return `<div class="fld">${L}<div class="ph" data-foto="${k}">${ph.map((p,i)=>`<img src="${p}" data-i="${i}" title="Tocca per togliere">`).join("")}
+        <label class="add" style="display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:12px;width:96px;height:96px;font-size:26px;color:var(--muted)">📷<input type="file" accept="image/*" capture="environment" hidden data-fadd="${k}"></label></div></div>`;
+    case "sk": return `<div class="fld">${L}<div class="skbox"><canvas width="900" height="560" data-sk="${k}"></canvas></div>
+        <div class="row" style="margin-top:6px"><button class="btn sm" type="button" data-skclear="${k}">🧽 Cancella schizzo</button><span style="color:var(--muted);font-size:12px;align-self:center">Disegna col dito: ingressi, vittime, pericoli, nord…</span></div></div>`;
+    case "rows": const rr = Array.isArray(v)?v:[]; return `<div class="fld">${L}<div data-rows="${k}">${rr.map((r,i)=>`<div class="row" style="margin-bottom:6px">${o.map(([ck,cl])=>`<input class="in" placeholder="${esc(cl)}" data-ri="${i}" data-rc="${ck}" value="${esc(r[ck]||"")}">`).join("")}</div>`).join("")}</div>
+        <button class="btn sm" type="button" data-rowadd="${k}">＋ aggiungi squadra</button></div>`;
+    default:   return `<div class="fld">${L}<input class="in" id="${id}" data-f="${k}" value="${esc(v)}"></div>`;
+  }
+}
+/* collega i campi: target = oggetto dove scrivere, onCh = salvataggio */
+function bindFields(root, target, onCh, ns){
+  root.querySelectorAll("[data-f]").forEach(el=>{
+    if(el.classList.contains("seg")){
+      el.addEventListener("click", ev=>{ const b=ev.target.closest("button"); if(!b) return; const k=el.dataset.f, val=b.dataset.v;
+        if(el.dataset.k==="multi"){ const a=Array.isArray(target[k])?target[k]:[]; const i=a.indexOf(val); i<0?a.push(val):a.splice(i,1); target[k]=a; b.classList.toggle("on"); }
+        else { const was=b.classList.contains("on"); el.querySelectorAll("button").forEach(x=>x.classList.remove("on")); if(!was) b.classList.add("on"); target[k]= was?"":val; }
+        onCh(k); });
+    } else el.addEventListener("input", ()=>{ target[el.dataset.f]=el.value; onCh(el.dataset.f); });
+  });
+  root.querySelectorAll("[data-now]").forEach(b=>b.onclick=()=>{ const i=document.getElementById(b.dataset.t), s=isoLocal(now());
+    i.value = b.dataset.now==="d"?s.slice(0,10):b.dataset.now==="h"?s.slice(11):s; i.dispatchEvent(new Event("input")); });
+  root.querySelectorAll("[data-gps]").forEach(b=>b.onclick=()=>{ const i=document.getElementById(b.dataset.gps);
+    if(!navigator.geolocation) return toast("GPS non disponibile"); toast("📍 Cerco la posizione…");
+    navigator.geolocation.getCurrentPosition(p=>{ i.value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5); i.dispatchEvent(new Event("input")); toast("Posizione inserita (±"+Math.round(p.coords.accuracy)+" m)"); },
+      ()=>toast("Posizione non disponibile: scrivila o usa 🌐"), {enableHighAccuracy:true, timeout:15000}); });
+  root.querySelectorAll("[data-fadd]").forEach(inp=>inp.onchange=async()=>{ const k=inp.dataset.fadd; const f=inp.files[0]; if(!f) return;
+    const url = await riduci(f); target[k] = (Array.isArray(target[k])?target[k]:[]).concat(url); onCh(k); render(); });
+  root.querySelectorAll("[data-foto] img").forEach(im=>im.onclick=()=>{ const k=im.parentNode.dataset.foto;
+    ask("Togliere questa foto?",()=>{ target[k].splice(+im.dataset.i,1); onCh(k); render(); }); });
+  root.querySelectorAll("canvas[data-sk]").forEach(cv=>schizzo(cv, target, onCh));
+  root.querySelectorAll("[data-skclear]").forEach(b=>b.onclick=()=>{ ask("Cancellare lo schizzo?",()=>{ target[b.dataset.skclear]=""; onCh(b.dataset.skclear); render(); }); });
+  root.querySelectorAll("[data-rowadd]").forEach(b=>b.onclick=()=>{ const k=b.dataset.rowadd; target[k]=(Array.isArray(target[k])?target[k]:[]).concat({}); onCh(k); render(); });
+  root.querySelectorAll("[data-rows]").forEach(box=>box.addEventListener("input", ev=>{ const el=ev.target, k=box.dataset.rows;
+    target[k][+el.dataset.ri][el.dataset.rc]=el.value; onCh(k); }));
+}
+function bindDoc(d, m){
+  const main = $("#main");
+  main.querySelectorAll("[data-h]").forEach(el=>el.addEventListener("input",()=>{ d.head[el.dataset.h]=el.value; touch(d,"Testata"); }));
+  const lab = (k) => { const f=(m.f||m.extra||[]).find(x=>x[0]===k); return f?f[1].split(" ")[0]:k; };
+  bindFields(main, d.f, (k)=>{ touch(d, "Campo "+lab(k)); if(m.triage) sugTriage(d); }, "f");
+  if(m.triage) sugTriage(d);
+}
+function sugTriage(d){
+  const f=d.f, el=$("#trSug"); if(!el) return; const n=(x)=>x===""||x==null?null:+x;
+  let s=null, why="";
+  if(n(f.F4)>0){ s = f.F5==="si"?"A":f.F5==="no"?"B":null; why = s ? `${f.F4} vive confermate, soccorso ${s==="A"?"entro":"oltre"} 12 h` : "vive confermate: rispondi a F5"; }
+  else if(n(f.F6)>0){ s="C"; why="dispersi non confermati"; } else if(n(f.F7)>0){ s="D"; why="solo deceduti"; }
+  el.innerHTML = s||why ? `<div class="suggest">🧭 Suggerito: <b>${s||"?"}</b> – ${why}${s&&f.F8!==s?` · <u onclick="applicaTriage('${d.id}','${s}')">applica</u>`:""}</div>` : "";
+}
+function applicaTriage(id,s){ const d=docById(id); d.f.F8=s; touch(d,"Triage "+s); render(); }
+function riduci(file){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{
+  const k=Math.min(1, 1000/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=im.width*k; c.height=im.height*k;
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",.6)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
+function schizzo(cv, target, onCh){
+  const k=cv.dataset.sk, x=cv.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,cv.width,cv.height);
+  x.strokeStyle="#ccd"; x.lineWidth=1; for(let i=0;i<cv.width;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,cv.height);x.stroke();} for(let j=0;j<cv.height;j+=50){x.beginPath();x.moveTo(0,j);x.lineTo(cv.width,j);x.stroke();}
+  x.fillStyle="#999"; x.font="bold 22px Arial"; x.fillText("N ↑",cv.width-60,32);
+  if(target[k]){ const im=new Image(); im.onload=()=>x.drawImage(im,0,0); im.src=target[k]; }
+  let dr=false; const pos=(e)=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]; };
+  cv.onpointerdown=e=>{ dr=true; cv.setPointerCapture(e.pointerId); x.strokeStyle="#c8102e"; x.lineWidth=4; x.lineCap="round"; x.beginPath(); x.moveTo(...pos(e)); };
+  cv.onpointermove=e=>{ if(!dr) return; x.lineTo(...pos(e)); x.stroke(); };
+  cv.onpointerup=()=>{ if(!dr) return; dr=false; target[k]=cv.toDataURL("image/jpeg",.7); onCh(k); };
+}
+function guida(t,g){ sheet(`<h2>❓ ${esc(t)}</h2><p style="color:var(--text);font-size:15px">${esc(g)}</p><p style="font-size:12px">Dalla guida alla compilazione SGO (DCESTAB rev. 1.0).</p><button class="btn blk" onclick="closeSheets()">HO CAPITO</button>`); }
+
+/* ---------- MODULO 17: calcolo automatico ---------- */
+function calcolaSit(id){
+  const d=docById(id), all=docsOf(d.ev), f=d.f;
+  const tri = all.filter(x=>x.mod==="14"), rap = all.filter(x=>x.mod==="15"), est = all.filter(x=>x.mod==="16");
+  const siti = new Set([...tri,...rap,...est].map(x=>x.f.E1).filter(Boolean));
+  const lastRap = {}; rap.forEach(r=>{ if(r.f.E1) lastRap[r.f.E1]=r; });
+  const R = Object.values(lastRap);
+  const vit = all.filter(x=>x.mod==="07").reduce((s,x)=>s+x.rows.filter(r=>!r.del).length,0);
+  Object.assign(f, {s10:String(siti.size), s11c:String(R.filter(r=>r.f.G12==="si").length), s11a:String(R.filter(r=>r.f.G12!=="si").length),
+    s11s:String(Math.max(0, siti.size-R.length)), s12:String(R.filter(r=>r.f.G6==="3"&&r.f.G12!=="si").length), s13:String(R.filter(r=>r.f.G6==="4"&&r.f.G12!=="si").length),
+    s14:String(R.filter(r=>r.f.G6==="5"&&r.f.G12!=="si").length), s15g:String(Math.max(est.length,vit)),
+    s16g:String(est.filter(x=>x.f.V9==="Viva").length), s17g:String(est.filter(x=>x.f.V9==="Deceduta").length)});
+  touch(d,"Calcolo automatico"); render(); toast("Numeri aggiornati da "+(tri.length+rap.length+est.length)+" schede e dall'elenco vittime");
+}
+
+/* ---------- STORICO ---------- */
+function storico(id){ const d=docById(id);
+  sheet(`<h2>🕓 Storico foglio</h2><p>Ogni modifica resta firmata: nessuno perde il lavoro degli altri.</p>
+  ${d.hist.slice().reverse().map(h=>`<div class="hist"><b>${esc(h.by)}</b> · ${fDT(h.at)}<br>${esc(h.w)}</div>`).join("")}
+  <button class="btn blk" style="margin-top:12px" onclick="closeSheets()">CHIUDI</button>`); }
+
+/* =====================================================================
+   CONDIVISIONE: link "pacchetto" (funziona anche senza server),
+   Telegram, WhatsApp, canale SGO automatico (versione collegata)
+   ===================================================================== */
+async function pack(obj){
+  const json = new TextEncoder().encode(JSON.stringify(obj));
+  let bytes = json, z = "0";
+  if(window.CompressionStream){ try{ const s = new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw")); bytes = new Uint8Array(await new Response(s).arrayBuffer()); z="1"; }catch(e){} }
+  let b=""; bytes.forEach(c=>b+=String.fromCharCode(c));
+  return z + btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+async function unpack(str){
+  const z = str[0], b64 = str.slice(1).replace(/-/g,"+").replace(/_/g,"/");
+  const bin = atob(b64), bytes = Uint8Array.from(bin, c=>c.charCodeAt(0));
+  if(z==="1"){ const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw")); return JSON.parse(await new Response(s).text()); }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function senzaFoto(d){ const c = JSON.parse(JSON.stringify(d)); const m=M(d.mod);
+  (m.f||[]).forEach(f=>{ if(f[2]==="foto"||f[2]==="sk") delete c.f[f[0]]; }); c.hist = c.hist.slice(-15); return c; }
+async function linkDi(id){
+  const d = docById(id), ev = evById(d.ev);
+  const p = await pack({v:1, ev:{id:ev.id,nome:ev.nome,tipo:ev.tipo,luogo:ev.luogo,area:ev.area,settore:ev.settore,squadra:ev.squadra,inizio:ev.inizio,fine:ev.fine},
+    d:senzaFoto(d), da:(ME?ME.nome+(ME.qual?" – "+ME.qual:""):"?"), at:now()});
+  return location.href.split("#")[0] + "#p=" + p;
+}
+function testoBreve(d){ const m=M(d.mod), ev=evById(d.ev);
+  return `🚒 SGO ${d.mod} · ${m.s}\n📌 ${ev.nome}\n📝 ${titoloDoc(d)}\n✍️ ${d.by} · ${fDT(d.upd)}`; }
+function condividi(id){
+  if(ME && ME.ruolo==="ext" && !DEMO) return sheet(`<h2>✅ Hai finito?</h2><p>Quello che scrivi viene già salvato da solo. Premi qui per avvisare la squadra USAR che il modulo è completo.</p>
+    <button class="btn grn blk" onclick="closeSheets();DIRTY['${id}']=1;invia(true).then(()=>toast(Object.keys(DIRTY).length?'Nessuna rete: riprovo appena torna':'✅ Squadra avvisata'))">HO FINITO – AVVISA LA SQUADRA</button>
+    <button class="btn blk" style="margin-top:8px" onclick="closeSheets();stampa(['${id}'])">🖨️ PDF</button>`);
+  const d = docById(id), m = M(d.mod), foto = (m.f||[]).some(f=>(f[2]==="foto"||f[2]==="sk") && d.f[f[0]] && d.f[f[0]].length);
+  sheet(`<h2>📤 Invia "${esc(titoloDoc(d))}"</h2>
+    <p>Chi riceve il link apre il modulo <b>già compilato</b>, può aggiungere o correggere e te lo <b>rimanda</b> con lo stesso sistema. Non serve installare niente.</p>
+    <button class="opt" onclick="inviaCanale('${id}')"><span class="e">📢</span><span><b>Canale Telegram SGO</b><span>PDF + link nel canale dell'evento: lo vedono tutti (PCU, UCL, squadre)</span></span></button>
+    <button class="opt" onclick="inviaVia('${id}','tg')"><span class="e">✈️</span><span><b>Telegram a una persona</b><span>Scegli il contatto o il gruppo</span></span></button>
+    <button class="opt" onclick="inviaVia('${id}','wa')"><span class="e">💬</span><span><b>WhatsApp</b><span>Per terzi che non hanno Telegram</span></span></button>
+    <button class="opt" onclick="inviaVia('${id}','copia')"><span class="e">🔗</span><span><b>Copia link</b><span>Da incollare dove vuoi (SMS, e-mail…)</span></span></button>
+    <button class="opt" onclick="closeSheets();stampa(['${id}'])"><span class="e">🖨️</span><span><b>PDF ufficiale</b><span>Stampa o salva il modulo nel formato SGO</span></span></button>
+    ${foto?'<p style="font-size:12px;margin-top:6px">📷 Foto e schizzi non viaggiano nel link (troppo pesanti): vanno nel PDF e nel canale.</p>':""}`);
+}
+async function linkCondivisione(id){
+  if(!DEMO && TOKEN){ try{ await invia(); const r = await api("linkTerzi",{docId:id}); if(r.ok) return r.url; }catch(e){} }
+  return linkDi(id);
+}
+async function inviaVia(id, via){
+  const d = docById(id), url = await linkCondivisione(id), txt = testoBreve(d) + "\n\n👉 Apri, compila e rimanda:";
+  const href = via==="tg" ? "https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(txt)
+             : via==="wa" ? "https://wa.me/?text="+encodeURIComponent(txt+"\n"+url) : "";
+  d.inv = (d.inv||[]).concat({at:now(), via, by:sigla()}); touch(d, "Inviato via "+({tg:"Telegram",wa:"WhatsApp",copia:"link"})[via]); closeSheets();
+  const o = sheet(`<h2>${via==="tg"?"✈️ Telegram":via==="wa"?"💬 WhatsApp":"🔗 Link del modulo"}</h2>
+    <p>${href?"Tocca il pulsante e scegli a chi mandarlo.":"Copia il link e incollalo dove vuoi."} Peso del link: ${Math.round(url.length/102.4)/10} kB.</p>
+    ${href?`<a class="btn pri blk" style="text-decoration:none" href="${esc(href)}" target="_blank" rel="noopener">APRI ${via==="tg"?"TELEGRAM":"WHATSAPP"}</a>`:""}
+    <textarea class="in" readonly style="margin-top:10px;font-size:12px;min-height:70px" onclick="this.select()">${esc(url)}</textarea>
+    <button class="btn blk" style="margin-top:8px" id="cpB">📋 COPIA LINK</button>`);
+  o.querySelector("#cpB").onclick = async()=>{ try{ await navigator.clipboard.writeText(url); toast("🔗 Link copiato"); }catch(e){ o.querySelector("textarea").select(); toast("Tieni premuto sul testo e copia"); } };
+}
+function inviaCanale(id){
+  const d = docById(id);
+  if(DEMO){ closeSheets(); sheet(`<h2>📢 Canale Telegram SGO</h2>
+    <p>Nella versione collegata questo pulsante, con un tocco:</p>
+    <p style="color:var(--text)">1️⃣ crea il <b>PDF ufficiale</b> e lo salva su Drive nella cartella dell'evento<br>
+    2️⃣ lo pubblica nel <b>canale Telegram "SGO USAR M SARDEGNA"</b> con il link per aprirlo e compilarlo<br>
+    3️⃣ quando un terzo (PCU, UCL, altra squadra) lo rimanda aggiornato, il canale avvisa: <i>"📥 PCU ha aggiornato SGO 15 – sito A-1"</i></p>
+    <div class="conv" style="font-family:system-ui"><div>ANTEPRIMA MESSAGGIO NEL CANALE</div><code style="white-space:pre-wrap;color:#e8eaed;font-weight:600;font-size:13.5px">${esc(testoBreve(d))}\n📎 SGO_${d.mod}_${esc((d.f.E1||"F"+d.num))}.pdf\n🔗 Apri e compila</code></div>
+    <button class="btn blk" style="margin-top:12px" onclick="closeSheets()">OK</button>`); return; }
+  closeSheets(); toast("📢 Preparo il PDF e lo invio al canale…");
+  invia().then(()=>api("inviaCanale",{docId:d.id, html:paginaPDF([d.id]), testo:testoBreve(d)}))
+    .then(r=>{ if(r.ok){ d.inv=(d.inv||[]).concat({at:now(),via:"canale",by:sigla()}); touch(d,"Inviato al canale Telegram"); toast("📢 Inviato al canale"); } else toast("Errore: "+r.errore); })
+    .catch(()=>toast("Nessuna rete: riprova quando c'è segnale"));
+}
+/* =====================================================================
+   COLLEGAMENTO AL MOTORE (Apps Script) e SINCRONIZZAZIONE
+   ===================================================================== */
+async function api(azione, dati){
+  const body = Object.assign({azione, token:TOKEN, linkToken:LINK&&LINK.k, docId:LINK&&LINK.doc}, dati||{});
+  let j;
+  try{ const r = await fetch(CONFIG.API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body)}); j = await r.json(); NET="ok"; }
+  catch(e){ NET="off"; statoRete(); throw e; }
+  if(!j.ok && /scadut/i.test(j.errore||"") && azione!=="login"){
+    if(LINK){ toast("Link scaduto: chiedi alla squadra di rimandarlo"); }
+    else { TOKEN=null; store.set("sgo.tk",null); toast("Accesso scaduto: rientra con il PIN"); ME=null; store.set("sgo.me",null); CUR={v:"eventi"}; NAV=[]; render(); }
+  }
+  return j;
+}
+let pushT=null, pushing=false;
+function segna(k){ if(DEMO) return; DIRTY[k]=1; store.set("sgo.dirty",DIRTY); statoRete(); clearTimeout(pushT); pushT=setTimeout(invia, 1800); }
+async function invia(fine){
+  if(DEMO || pushing || (!TOKEN && !LINK)) return; pushing=true;
+  try{
+    for(const k of Object.keys(DIRTY)){
+      let r;
+      if(k.startsWith("EV:")){ const e=evById(k.slice(3)); if(!e){ delete DIRTY[k]; continue; } r = await api("salvaEvento",{evento:e}); }
+      else { const d=docById(k); if(!d){ delete DIRTY[k]; continue; } r = await api("salvaDoc",{doc:d, fine:!!fine}); if(r.ok && r.doc) unisci(d, r.doc, null); }
+      if(r.ok) delete DIRTY[k]; else { toast("⚠️ "+(r.errore||"Errore di salvataggio")); break; }
+    }
+  }catch(e){ /* senza rete: riprovo più tardi */ }
+  store.set("sgo.dirty",DIRTY); saveDB(); pushing=false; statoRete();
+}
+async function pullEventi(){
+  if(DEMO || !TOKEN) return;
+  try{ const r = await api("eventi"); if(!r.ok) return; let ch=false;
+    r.eventi.forEach(se=>{ const le=evById(se.id); if(DIRTY["EV:"+se.id]) return;
+      if(!le){ DB.eventi.push(se); ch=true; } else if((se.upd||0)>(le.upd||0)){ Object.assign(le,se); ch=true; } });
+    if(ch){ saveDB(); if(CUR && CUR.v==="eventi") render(); } }catch(e){}
+}
+async function pullDocs(evId){
+  if(DEMO || !TOKEN || !evId) return;
+  try{ const dal = Math.max(0,(SYNC[evId]||0)-5*60e3), r = await api("docs",{ev:evId, dal}); if(!r.ok) return;
+    let ch=false, mx=SYNC[evId]||0;
+    r.docs.forEach(sd=>{ mx=Math.max(mx, sd.upd||0); const ld=docById(sd.id);
+      if(!ld){ DB.docs.push(sd); ch=true; } else if(JSON.stringify([ld.upd,ld.rows.length,ld.ck])!==JSON.stringify([sd.upd,sd.rows.length,sd.ck]) || sd.upd>ld.upd){ unisci(ld, sd, null); ch=true; } });
+    SYNC[evId]=mx; store.set("sgo.sync",SYNC);
+    if(ch){ saveDB(); occupato() ? (NUOVI=true, statoRete()) : (NUOVI=false, render()); } }catch(e){}
+}
+function occupato(){ const a=document.activeElement; return !!document.querySelector(".ov") || (a && /INPUT|TEXTAREA/.test(a.tagName)); }
+setInterval(()=>{ if(DEMO || document.hidden || !ME) return;
+  if(Object.keys(DIRTY).length) invia();
+  if(CUR && CUR.ev && ME.ruolo!=="ext") pullDocs(CUR.ev); else if(CUR && CUR.v==="eventi") pullEventi();
+  if(NUOVI && !occupato()){ NUOVI=false; render(); }
+}, 20000);
+window.addEventListener("online", ()=>{ NET="ok"; invia(); });
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && !DEMO && CUR && CUR.ev) pullDocs(CUR.ev); });
+
+/* ---------- OSPITE (PCU, UCL, terzi) da link #d=…&k=… ---------- */
+function vOspite(main){
+  main.innerHTML = `<div class="wrap" style="padding-top:18px">
+    <img src="logo-usar.png" style="display:block;width:84px;height:84px;margin:0 auto;object-fit:contain">
+    <h1 class="pg" style="text-align:center">Modulo SGO da compilare</h1>
+    <p class="sub" style="text-align:center">La squadra USAR M Sardegna ti ha inviato un modulo.<br>Scrivi chi sei: il tuo nome resterà accanto a quello che aggiungi.</p>
+    <div class="card">${fIn("gsN","Nome e cognome",ME&&ME.nome)}${fIn("gsQ","Ente / funzione",ME&&ME.qual,"es. PCU, UCL, Polizia Locale, 118…")}
+    <button class="btn pri blk" id="gsOk">APRI IL MODULO</button></div>${footer()}</div>`;
+  $("#gsOk").onclick = async()=>{ const n=$("#gsN").value.trim(); if(!n) return toast("Scrivi il tuo nome");
+    ME={nome:n, qual:$("#gsQ").value.trim(), ruolo:"ext"}; store.set("sgo.me",ME); toast("Apro il modulo…");
+    try{ const r = await api("doc",{docId:LINK.doc}); if(!r.ok||!r.doc) return toast(r.errore||"Modulo non trovato");
+      const d=r.doc, ld=docById(d.id); if(ld) unisci(ld,d,null); else DB.docs.push(d);
+      if(!evById(d.ev)) DB.eventi.push({id:d.ev, nome:d.head.evento||"Evento", stato:"aperto", cr:now(), area:d.head.area, settore:d.head.settore, squadra:d.head.squadra});
+      saveDB(); NAV=[]; CUR={v:"doc", ev:d.ev, doc:d.id}; render();
+    }catch(e){ toast("Serve la rete per aprire il modulo la prima volta"); } };
+}
+function leggiLinkOspite(){
+  const m = location.hash.match(/#d=([^&]+)&k=([\w-]+)/); if(!m) return false;
+  LINK = {doc:decodeURIComponent(m[1]), k:m[2]}; store.set("sgo.link",LINK); TOKEN = TOKEN || null;
+  history.replaceState(null,"",location.href.split("#")[0]);
+  if(ME && ME.ruolo==="usar"){ LINK=null; store.set("sgo.link",null); toast("Sei già operatore: apri il modulo dall'evento"); return false; }
+  CUR={v:"ospite"}; render(); return true;
+}
+
+/* ---------- RICEZIONE ---------- */
+let INBOX = null;
+async function leggiHash(){
+  const h = location.hash.match(/#p=(.+)$/); if(!h) return false;
+  try{ INBOX = await unpack(h[1]); history.replaceState(null,"",location.href.split("#")[0]); go("import",{}, true); return true; }
+  catch(e){ toast("Link non valido o incompleto"); return false; }
+}
+function incollaLink(){
+  const o = sheet(`<h2>📥 Modulo ricevuto</h2><p>Incolla il link che ti hanno mandato (Telegram, WhatsApp, e-mail).</p>
+    <textarea class="in" id="lkIn" placeholder="https://…#p=…"></textarea><button class="btn pri blk" style="margin-top:10px" id="lkOk">APRI</button>`);
+  o.querySelector("#lkOk").onclick = async ()=>{ const v=$("#lkIn").value.trim(), m=v.match(/#p=(.+)$/); if(!m) return toast("Il link non contiene un modulo");
+    try{ INBOX = await unpack(m[1]); o.remove(); go("import",{}); }catch(e){ toast("Link non valido"); } };
+}
+function vImport(main){
+  const P = INBOX, d = P.d, m = M(d.mod), loc = docById(d.id), ev = evById(P.ev.id);
+  const diff = loc ? (d.upd>loc.upd ? "più recente della tua copia" : d.upd<loc.upd ? "più vecchio della tua copia" : "uguale alla tua copia") : "nuovo";
+  main.innerHTML = `<div class="wrap"><h1 class="pg">📥 Modulo ricevuto</h1>
+    <div class="card" style="border-color:${col(d.mod)}">
+      <div style="font-weight:900;color:${col(d.mod)}">SGO ${d.mod} · ${esc(m.s)}</div>
+      <div style="font-size:17px;font-weight:800;margin:4px 0">${esc(titoloDoc(d))}</div>
+      <div class="sub" style="margin:0">Evento: <b>${esc(P.ev.nome)}</b><br>Inviato da <b>${esc(P.da)}</b> · ${fDT(P.at)}<br>Ultima modifica: ${esc(d.by)} · ${fDT(d.upd)} · <b>${diff}</b></div>
+    </div>
+    ${ME ? "" : `<div class="card"><h3>Chi sei?</h3><p class="sub">Il tuo nome resterà accanto a quello che scrivi.</p>
+      ${fIn("gsN","Nome e cognome","")}${fIn("gsQ","Ente / funzione","","es. PCU, UCL, Polizia Locale, 118…")}</div>`}
+    <button class="btn pri blk" onclick="importa()">${loc?"🔄 AGGIORNA LA MIA COPIA E APRI":"✅ APRI E COMPILA"}</button>
+    <button class="btn blk" style="margin-top:8px" onclick="stampaInbox()">🖨️ SOLO PDF</button>
+    <p class="sub" style="margin-top:12px;font-size:12.5px">Le righe e le spunte vengono <b>unite</b>: se due persone hanno scritto in parallelo non si perde niente.</p>
+    ${footer()}</div>`;
+}
+function importa(){
+  const P = INBOX, inc = P.d;
+  if(!ME){ const n=$("#gsN").value.trim(); if(!n) return toast("Scrivi il tuo nome"); ME={nome:n, qual:$("#gsQ").value.trim(), ruolo:"ext"}; store.set("sgo.me",ME); }
+  if(!evById(P.ev.id)) DB.eventi.push(Object.assign({stato:"aperto", cr:now()}, P.ev));
+  let d = docById(inc.id);
+  if(!d){ d = inc; d.ext = {da:P.da, at:P.at}; DB.docs.push(d); d.hist.push({at:now(), by:sigla(), w:"Ricevuto da "+P.da}); }
+  else unisci(d, inc, P.da);
+  saveDB(); INBOX=null; NAV=[{v:"eventi"},{v:"evento",ev:d.ev}]; CUR={v:"doc",ev:d.ev,doc:d.id}; render(); toast("✅ Modulo aggiornato");
+}
+function unisci(d, inc, da){ /* da=null: sincronizzazione silenziosa */
+  if(inc.upd > d.upd){ ["f","head"].forEach(k=>{ const keep = {}; (M(d.mod).f||[]).forEach(f=>{ if((f[2]==="foto"||f[2]==="sk") && d.f[f[0]]) keep[f[0]]=d.f[f[0]]; });
+    d[k] = Object.assign({}, inc[k], k==="f"?keep:{}); }); }
+  Object.entries(inc.ck||{}).forEach(([k,s])=>{ if(!d.ck[k] || (s.at||0)>(d.ck[k].at||0)) d.ck[k]=s; });
+  (inc.rows||[]).forEach(r=>{ const x=d.rows.find(y=>y.id===r.id); if(!x) d.rows.push(Object.assign(r,{ext:1})); else if((r.at||0)>(x.at||0)) Object.assign(x,r); });
+  const seen = new Set(d.hist.map(h=>h.at+h.by+h.w)); inc.hist.forEach(h=>{ if(!seen.has(h.at+h.by+h.w)) d.hist.push(h); });
+  d.hist.sort((a,b)=>a.at-b.at); if(da) d.hist.push({at:now(), by:sigla(), w:"Unito aggiornamento da "+da});
+  if(inc.ext && !d.ext) d.ext = inc.ext;
+  d.upd = Math.max(d.upd, inc.upd); d.ver = Math.max(d.ver||1, inc.ver||1)+1;
+}
+function stampaInbox(){
+  const d=INBOX.d, addD=!docById(d.id), addE=!evById(INBOX.ev.id);
+  if(addD) DB.docs.push(d); if(addE) DB.eventi.push(INBOX.ev);
+  $("#print").innerHTML = htmlStampa([d.id]);
+  if(addD) DB.docs = DB.docs.filter(x=>x!==d); if(addE) DB.eventi = DB.eventi.filter(e=>e!==INBOX.ev);
+  stampaOra();
+}
+
+/* =====================================================================
+   STAMPA – layout modulo ufficiale SGO, pagine automatiche
+   ===================================================================== */
+function stampa(ids){ $("#print").innerHTML = htmlStampa(ids); stampaOra(); }
+function stampaOra(){
+  let inFrame = true; try{ inFrame = window.self!==window.top; }catch(e){}
+  if(!inFrame){ setTimeout(()=>window.print(), 250); return; }
+  /* anteprima dentro claude.ai: la stampa è bloccata, mostro i fogli A4 */
+  const o=document.createElement("div"); o.className="ov"; o.style.alignItems="stretch";
+  o.innerHTML='<div style="background:#5b6573;width:100%;overflow:auto;padding:12px 8px 90px"><div class="pvbar"><b>🖨️ Anteprima PDF</b><span>Nell\'app installata (GitHub) questo tasto apre direttamente Stampa / Salva PDF.</span><button class="btn sm" onclick="this.closest(\'.ov\').remove()">CHIUDI</button></div><div class="pvpages">'+$("#print").innerHTML+'</div></div>';
+  document.body.appendChild(o);
+  const pv=o.querySelector('.pvpages'), w=o.firstChild.clientWidth-16; if(w<800) pv.style.zoom=(w/800).toFixed(3);
+}
+function fascicolo(evId){
+  const ds = docsOf(evId); if(!ds.length) return toast("Nessun foglio nell'evento");
+  const ord = [...ORDINE.R,...ORDINE.B,...ORDINE.V]; ds.sort((a,b)=>ord.indexOf(a.mod)-ord.indexOf(b.mod) || a.num-b.num);
+  stampa(ds.map(d=>d.id));
+}
+function hv(v,t){ if(v==null||v==="") return ""; if(Array.isArray(v)) return v.join(", ");
+  if(t==="d") return fD(v); if(t==="dt") return fDTL(v); if(t==="yn") return v==="si"?"SI":"NO"; return v; }
+function htmlStampa(ids){
+  return ids.map((id,ix)=>{ const d=docById(id), m=M(d.mod), c=col(d.mod), ev=evById(d.ev)||{};
+    let H = `<div class="pm" style="--pc:${c};${ix?"break-before:page;page-break-before:always;":""}">
+      <table class="ptop"><tr><td class="pl"><img src="${LOGO_BASE}logo-vvf.png"><img src="${LOGO_BASE}logo-usar.png"></td>
+        <td class="pt1">VIGILI DEL FUOCO<small>USAR M SARDEGNA · SGO USAR</small></td>
+        <td class="nn" style="background:${c}">${d.mod}</td><td class="tt">${esc(m.t)}</td></tr></table>`;
+    const ts = TESTATA[m.h] || TESTATA.N;
+    const hc = ts.map(([k,l])=>[l, (k==="inizio"||k==="fine")?fDTL(d.head[k]):d.head[k]]);
+    if(m.h==="N") hc.push(["Foglio n°", d.num]);
+    H += `<table>${chunk(hc, 4).map(r=>"<tr>"+r.map(([l,v])=>`<td class="hk">${esc(l)}</td><td class="hv">${esc(v||"")}</td>`).join("")+"</tr>").join("")}</table>`;
+    if(m.extra) H += `<table><tr>${m.extra.map(([k,l])=>`<td class="hk">${esc(l)}</td><td class="hv">${esc(d.f[k]||"")}</td>`).join("")}</tr></table>`;
+    if(m.desc) H += `<div class="pnote" style="padding:3px 6px;border-top:1px solid #000">${esc(m.desc)}</div>`;
+    if(m.k==="check"){ let i=0;
+      m.sez.forEach(([t,items])=>{ H += `<div class="psec" style="background:${c}">${esc(t)}</div><table>`+items.map(it=>{ const s=d.ck[String(i++)]||{};
+        return `<tr><td style="width:62%"><span class="pcb">${s.on?"X":""}</span>${esc(it)}</td><td class="pnote">${s.on?esc(s.by)+" · "+fDT(s.at):""}${s.nt?"<br><b>"+esc(s.nt)+"</b>":""}</td></tr>`; }).join("")+"</table>"; });
+      H += `<div class="psec" style="background:${c}">${esc(m.note)}</div><div class="pval" style="padding:4px 6px;min-height:22mm">${esc(d.f.note||"")}</div>`;
+    }
+    if(m.k==="reg"){ const rs=d.rows.filter(r=>!r.del).sort((a,b)=>(a.dt||"").localeCompare(b.dt||"")||a.at-b.at);
+      const extraRows = Math.max(0, 12-rs.length);
+      H += `<table><thead><tr><th style="width:7%">N°</th>${m.noDt?"":`<th style="width:13%">${esc(m.dtl||"Giorno mese ora")}</th>`}${m.col.map(([k,l])=>`<th>${esc(l)}</th>`).join("")}<th style="width:9%">Firma</th></tr></thead><tbody>
+        ${rs.map((r,i)=>`<tr><td>${i+1}</td>${m.noDt?"":`<td>${fDTL(r.dt)}</td>`}${m.col.map(([k,l,t])=>`<td class="pval">${esc(hv(r.v[k],t))}</td>`).join("")}<td class="pnote">${esc(r.by||"")}</td></tr>`).join("")}
+        ${Array.from({length:extraRows},(_,i)=>`<tr><td style="height:7mm">${rs.length+i+1}</td>${m.noDt?"":"<td></td>"}${m.col.map(()=>"<td></td>").join("")}<td></td></tr>`).join("")}</tbody></table>`;
+    }
+    if(m.k==="form"){ let rows=[];
+      const flush=()=>{ if(rows.length){ H += "<table>"+rows.join("")+"</table>"; rows=[]; } };
+      m.f.forEach(f=>{ const [k,l,t,o]=f;
+        if(k==="§"){ flush(); H += `<div class="psec" style="background:${c}">${esc(l)}</div>`; return; }
+        const v = d.f[k];
+        if(t==="foto"){ flush(); if(Array.isArray(v)&&v.length) H += `<div class="pph" style="padding:3px">${v.map(p=>`<img src="${p}">`).join("")}</div>`; return; }
+        if(t==="sk"){ flush(); H += v ? `<div style="padding:3px;text-align:center"><img class="pimg" src="${v}"></div>` : `<div style="height:70mm;border-bottom:1px solid #000"></div>`; return; }
+        if(t==="rows"){ flush(); const rr=Array.isArray(v)?v:[]; H += `<table><thead><tr><th style="width:6%">N°</th>${o.map(([,cl])=>`<th>${esc(cl)}</th>`).join("")}</tr></thead>${rr.concat(Array(Math.max(0,6-rr.length)).fill({})).map((r,i)=>`<tr><td style="height:6mm">${i+1}</td>${o.map(([ck])=>`<td>${esc(r[ck]||"")}</td>`).join("")}</tr>`).join("")}</table>`; return; }
+        if(t==="sel"||t==="multi"||t==="yn"){ const opts = t==="yn"?[["si","SI"],["no","NO"]]:o.map(x=>[x,x]); const a = Array.isArray(v)?v:[v];
+          rows.push(`<tr><td class="hk" style="width:38%;white-space:normal">${esc(l)}</td><td>${opts.map(([val,lab])=>`<span style="white-space:nowrap;margin-right:9px"><span class="pcb">${a.includes(val)?"X":""}</span>${esc(lab)}</span>`).join(" ")}</td></tr>`); return; }
+        rows.push(`<tr><td class="hk" style="width:38%;white-space:normal">${esc(l)}</td><td class="pval"${t==="ta"?' style="min-height:14mm;height:12mm"':""}>${esc(hv(v,t))}</td></tr>`);
+      }); flush();
+    }
+    H += `<table class="pfoot"><tr><td>DCESTAB – SISTEMA DI GESTIONE OPERATIVA USAR</td><td>${d.mod}</td><td>${esc(m.t)}</td><td>RDC · UCC · SCC · MODULO</td><td>REV. 1.0 · 08/06/2021</td>
+      <td style="text-align:right">Foglio ${d.num} · agg. ${fDT(d.upd)} · ${esc(d.by)}</td></tr></table></div>`;
+    return H; }).join("");
+}
+let LOGO_BASE = "";
+/* pagina completa per il PDF del canale (convertita da Google): stili in linea, loghi con indirizzo completo */
+function paginaPDF(ids){
+  LOGO_BASE = location.href.split("#")[0].replace(/[^/]*$/,"");
+  const body = htmlStampa(ids); LOGO_BASE = "";
+  const css = [...document.querySelectorAll("style")].map(x=>x.textContent).join("\n").match(/#print [^{]+\{[^}]*\}/g).join("\n");
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:9mm}body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#000}'+css+'</style></head><body><div id="print">'+body+'</div><script>if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body></html>';
+}
+function chunk(a,n){ const r=[]; for(let i=0;i<a.length;i+=n) r.push(a.slice(i,i+n)); return r; }
+
+/* ---------- CONVERTITORE COORDINATE ---------- */
+function openConv(target){
+  const o = sheet(`<h2>🌐 Convertitore coordinate</h2><p>Scrivi in un formato, gli altri escono da soli. Accetta punto o virgola.</p>
+    <label class="lb">Decimali (Google Maps / WhatsApp)</label><div class="row"><input class="in" id="cvLa" placeholder="Lat 39.21712" inputmode="decimal"><input class="in" id="cvLo" placeholder="Lon 9.11358" inputmode="decimal"></div>
+    <label class="lb" style="margin-top:10px">Gradi minuti secondi (DMS)</label>
+    <div class="row" style="gap:6px"><input class="in" id="a1" placeholder="Lat G°"><input class="in" id="a2" placeholder="M'"><input class="in" id="a3" placeholder="S''"></div>
+    <div class="row" style="gap:6px;margin-top:6px"><input class="in" id="b1" placeholder="Lon G°"><input class="in" id="b2" placeholder="M'"><input class="in" id="b3" placeholder="S''"></div>
+    <div class="conv"><div>DECIMALI (DD)</div><code id="oDD">–</code><div>GRADI MINUTI DECIMALI (DDM · INSARAG)</div><code id="oDDM">–</code><div>GRADI MINUTI SECONDI (DMS · IGM)</div><code id="oDMS">–</code></div>
+    ${target?`<button class="btn pri blk" style="margin-top:10px" id="cvUse">USA NEL MODULO</button>`:`<button class="btn blk" style="margin-top:10px" onclick="closeSheets()">CHIUDI</button>`}`);
+  const num = (id) => parseFloat(String(o.querySelector("#"+id).value).replace(",",".")); let LL=null;
+  const out = (la,lo) => { if(isNaN(la)||isNaN(lo)) return; LL=[la,lo];
+    const ddm=(v,p,n)=>{ const a=Math.abs(v), g=Math.floor(a); return g+"° "+((a-g)*60).toFixed(4)+"' "+(v>=0?p:n); };
+    const dms=(v,p,n)=>{ const a=Math.abs(v), g=Math.floor(a), mm=Math.floor((a-g)*60); return g+"° "+mm+"' "+(((a-g)*60-mm)*60).toFixed(2)+"\" "+(v>=0?p:n); };
+    o.querySelector("#oDD").textContent = la.toFixed(6)+", "+lo.toFixed(6);
+    o.querySelector("#oDDM").textContent = ddm(la,"N","S")+" / "+ddm(lo,"E","W");
+    o.querySelector("#oDMS").textContent = dms(la,"N","S")+" / "+dms(lo,"E","W"); };
+  ["cvLa","cvLo"].forEach(i=>o.querySelector("#"+i).oninput=()=>out(num("cvLa"),num("cvLo")));
+  ["a1","a2","a3","b1","b2","b3"].forEach(i=>o.querySelector("#"+i).oninput=()=>{ const g=(x)=>num(x)||0; out(g("a1")+g("a2")/60+g("a3")/3600, g("b1")+g("b2")/60+g("b3")/3600); });
+  if(target){ const cur = (document.getElementById(target).value||"").split(/[,;\s]+/).map(x=>parseFloat(x)); if(cur.length>=2&&!isNaN(cur[0])){ o.querySelector("#cvLa").value=cur[0]; o.querySelector("#cvLo").value=cur[1]; out(cur[0],cur[1]); }
+    o.querySelector("#cvUse").onclick=()=>{ if(!LL) return toast("Inserisci le coordinate"); const i=document.getElementById(target); i.value=LL[0].toFixed(5)+", "+LL[1].toFixed(5); i.dispatchEvent(new Event("input")); o.remove(); }; }
+}
+
+/* ---------- INFO ---------- */
+function footer(){ return `<div class="foot">Ideata e realizzata da <b>Alessio Corvino</b><br>Iniziativa non ufficiale USAR M Sardegna · <button onclick="openInfo()">Info e avvertenze</button> · v${VERSIONE}</div>`; }
+function openInfo(){
+  sheet(`<h2>SGO USAR</h2><p>Sistema di Gestione Operativa USAR in digitale: i 19 moduli SGO (DCESTAB rev. 1.0) da compilare dal telefono, condividere con PCU/UCL/terzi e stampare in formato ufficiale.</p>
+    <div class="warn"><b>Iniziativa non ufficiale.</b> Strumento di supporto realizzato dal team USAR M Sardegna. Non sostituisce la documentazione ufficiale e le procedure del CNVVF.</div>
+    <p style="margin-top:12px">Ideata e realizzata da <b>VE Alessio Corvino</b> – Comando VVF Cagliari<br>Versione ${VERSIONE} ${DEMO?"· <b style='color:var(--amber)'>ANTEPRIMA</b>: i dati restano su questo dispositivo":""}</p>
+    ${ME?`<p>Collegato come <b>${esc(ME.nome)}</b>${ME.qual?" – "+esc(ME.qual):""}</p><button class="btn blk" onclick="esci()">Cambia utente</button>`:""}
+    ${DEMO?`<button class="btn blk" style="margin-top:8px" onclick="resetDemo()">↺ Ripristina dati di esempio</button>`:""}
+    <button class="btn blk" style="margin-top:8px" onclick="closeSheets()">CHIUDI</button>`);
+}
+function esci(){ ME=null; store.set("sgo.me",null); TOKEN=null; store.set("sgo.tk",null); LINK=null; store.set("sgo.link",null); closeSheets(); NAV=[]; CUR={v:"eventi"}; render(); }
+function resetDemo(){ ask("Cancellare i dati di prova e ripristinare l'esempio?",()=>{ DB=demoSeed(); saveDB(); closeSheets(); NAV=[]; CUR={v:"eventi"}; render(); }); }
+
+/* ---------- AVVIO ---------- */
+window.addEventListener("hashchange", ()=>{ leggiLinkOspite() || leggiHash(); });
+(async()=>{
+  if(leggiLinkOspite()) return;
+  if(await leggiHash()) return;
+  if(ME && ME.ruolo==="ext" && LINK && docById(LINK.doc)){ const d=docById(LINK.doc); CUR={v:"doc",ev:d.ev,doc:d.id}; return render(); }
+  CUR={v:"eventi"}; render(); pullEventi(); invia();
+})();
+</script>
+<script>if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body></html>
