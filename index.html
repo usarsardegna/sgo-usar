@@ -195,6 +195,29 @@ details.arch summary::-webkit-details-marker{display:none}
 @media (min-width:980px) and (max-height:820px){ .homegrid .hero img{width:110px} .homegrid .hero h1{font-size:24px} .incorso{padding:14px} .incorso .kp{margin-top:6px} }
 @media (min-width:1600px){ .homegrid{grid-template-columns:420px minmax(0,1fr)} }
 
+/* ===== TAVOLO DA DISEGNO ===== */
+.skprev{background:#fff;border-radius:12px;overflow:hidden;cursor:pointer;border:2px solid var(--line);max-width:420px}
+.skprev img{display:block;width:100%}
+.skvuoto{color:#1b232e;text-align:center;padding:40px 16px;font-size:14px;line-height:1.45;background:repeating-linear-gradient(0deg,#fff 0 24px,#eef1f5 24px 25px),#fff}
+.skvuoto b{display:block;font-size:34px}.skvuoto small{color:#556}
+.skov{align-items:stretch!important;z-index:60}
+.skwrap{display:flex;flex-direction:column;width:100%;height:100%;background:#11161d}
+.sktool{background:var(--panel);border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top)) 8px 6px}
+.skrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.skc{width:34px;height:34px;border-radius:50%;border:3px solid #fff3}.skc.on{border-color:#fff;box-shadow:0 0 0 2px var(--amber)}
+.skw{width:38px;height:34px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.skw i{display:block;width:22px;background:#fff;border-radius:6px}.skw.on,.skb.on,.sks.on{outline:2px solid var(--amber);background:#3a3220}
+.skb{width:40px;height:34px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:18px}
+.sksep{width:1px;height:26px;background:var(--line);margin:0 2px}
+.sksim{gap:5px}.sks{width:44px;height:44px;padding:2px;border-radius:10px;background:#fff;border:2px solid transparent}.sks canvas{width:38px;height:38px;display:block}
+.skhint{font-size:12.5px;color:var(--amber);font-weight:700}
+.skarea{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden}
+.skarea canvas{max-width:100%;max-height:100%;aspect-ratio:1000/1300;background:#fff;border-radius:6px;touch-action:none;cursor:crosshair;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.skbar{display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.skbar button{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 2px;font-weight:800;font-size:12.5px}
+.skbar .ok{flex:1.4;background:var(--green);border-color:var(--green);color:#fff}
+@media (min-width:900px){ .skwrap{flex-direction:row;flex-wrap:wrap} .sktool{width:100%} .skarea{height:calc(100% - 190px)} .skbar{width:100%} .sks{width:52px;height:52px}.sks canvas{width:46px;height:46px} }
+
 /* ===== BOZZE DA FOTO ===== */
 .fld.dubbio .in,.fld.dubbio .seg{outline:2px solid var(--amber);outline-offset:2px;border-radius:12px}
 .fld.dubbio .lb::after{content:"⚠️ DA CONTROLLARE";color:var(--amber);font-size:10.5px;margin-left:4px}
@@ -337,11 +360,9 @@ details.hd .bd{padding:0 14px 6px}
 .pvpages .pm{margin-bottom:26px}
 .pvpages{--x:0}
 @media print{
-  @page{size:A4;margin:10mm 9mm 14mm 9mm;
-    @bottom-right{content:"PAG. " counter(page) " DI " counter(pages);font:700 8pt Arial,sans-serif}
-}
-  @page fasc{ @bottom-right{content:""} }
-  body.fasc #print .pm{page:fasc}
+  @page{size:A4 portrait;margin:9mm}
+  @page land{size:A4 landscape;margin:8mm 9mm}
+  #print .pm.land{page:land}
   html,body{height:auto;overflow:visible;background:#fff!important;color:#000;display:block}
   body>*:not(#print){display:none!important}
   #print{display:block;font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#000}
@@ -367,10 +388,13 @@ details.hd .bd{padding:0 14px 6px}
 #print .pfoot td:last-child{border-right:none}
 #print tr{break-inside:avoid}
 #print thead{display:table-header-group}
-#print .pimg{max-width:100%;max-height:120mm;border:1px solid #000}
+#print .pimg{max-width:100%;max-height:200mm;border:1px solid #000}
 #print .pph img{width:45mm;height:45mm;object-fit:cover;margin:2px;border:1px solid #000}
 #print .pval{white-space:pre-wrap;min-height:11pt}
 #print .pnote{font-size:7.5pt;color:#333}
+#print .preg td{vertical-align:middle}
+#print .preg td.vuota{color:#888}
+.pvpages .pm.land{width:1120px}
 #print .pcred{font-size:6.5pt;color:#555;text-align:right;padding:2px 4px;border-top:1px solid #000}
 .pvpages .pcred{font-size:6.5pt;color:#555;text-align:right;padding:2px 4px;border-top:1px solid #000}
 .pvpages .pm{border:1.5px solid #000}
@@ -530,7 +554,7 @@ const MODULI = {
   col:[["sq","Squadra / Modulo","t"],["loc","Localizzazione (indirizzo, coordinate…)","gps"],["sesso","Sesso","sel",["M","F","N.D."]],
        ["gen","Generalità (nome e cognome…)","t"],["start","Condizioni sanitarie S.T.A.R.T.","sel",["V","G","R","N"]],
        ["les","Descrizione lesioni","t"],["test","Tempo stimato estricazione","t"],["dtx","Data e ora estricazione","dt"],
-       ["sqx","Squadra / Modulo estricazione","t"],["nvx","N° vittima modulo estricazione (mod. 16)","t"]],
+       ["sqx","Squadra / Modulo estricazione","t"],["nvx","Modulo estricazione vittima (16) compilato","yn"]],
   dtl:"Data e ora rinvenimento"},
 "10":{a:"B", k:"reg", t:"ESIGENZE", s:"Esigenze", h:"F",
   col:[["tipo","Tipologia richiesta","ta"],["rich","Richiedente","t"],["chiusa","Orario chiusura / completamento","dt"]],
@@ -678,8 +702,15 @@ const ORDINE = {R:["00","01","02","03","04"], B:["05","06","07","10","11","20"],
 const TESTATA = {
   F:[["evento","Evento"],["area","Area"],["settore","Settore"],["sito","Sito / sub-sito"],["squadra","Squadra / modulo"],["compilatore","Compilatore"],["asr","ASR"],["triage","Triage"],["inizio","Inizio periodo operativo"],["fine","Fine periodo operativo"]],
   C:[["area","Area"],["settore","Settore"],["sito","Sito / sub-sito"],["compilatore","Compilatore"],["asr","ASR"],["triage","Triage"],["fine","Fine periodo operativo"]],
-  V:[["evento","Evento"],["area","Area"],["settore","Settore"],["sito","Sito / sub-sito"],["inizio","Inizio periodo operativo"]],
+  V:[["evento","Evento"],["area","Area"],["settore","Settore"],["sito","Sito / sub-sito"],["inizio","Inizio periodo operativo"],["fine","Fine periodo operativo"]],
   N:[["evento","Evento"]]
+};
+
+/* impaginazione dei moduli cartacei originali (verificata sui file .xlsx DCESTAB) */
+const STAMPA = {
+  or:{"00":"L","01":"L","02":"L","03":"L","04":"L","05":"L","06":"L","07":"L","10":"L","11":"L","20":"L"},   // L = orizzontale, gli altri verticali
+  righe:{"05":12,"06":13,"07":11,"10":14,"11":13,"20":17},                                                     // righe per pagina dei registri
+  testata:{F:{per:4,pag:true}, C:{per:3,pag:true}, V:{per:6,pag:false}, N:{per:4,pag:false}}
 };
 
 /* =====================================================================
@@ -687,7 +718,7 @@ const TESTATA = {
    Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
-const VERSIONE = "1.7";
+const VERSIONE = "1.9";
 const REVISIONE = "06/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
@@ -1225,8 +1256,8 @@ function campo(f, v, ns){
         <div class="gcap" id="${id}_c">${gcap(v)}</div>`);
     case "foto": { const ph2 = Array.isArray(v)?v:[]; return W(`<div class="ph" data-foto="${k}">${ph2.map((p,i)=>`<img src="${p}" data-i="${i}" title="Tocca per togliere">`).join("")}
         <label class="add tipr" data-tip="Scatta o allega una foto" style="display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:12px;width:96px;height:96px;font-size:26px;color:var(--muted);cursor:pointer">📷<input type="file" accept="image/*" capture="environment" hidden data-fadd="${k}"></label></div>`); }
-    case "sk": return W(`<div class="skbox"><canvas width="900" height="560" data-sk="${k}"></canvas></div>
-        <div class="row" style="margin-top:6px"><button class="btn sm" type="button" data-skclear="${k}">🧽 Cancella schizzo</button><span style="color:var(--muted);font-size:12px;align-self:center">Disegna col dito, la penna o il mouse: ingressi, vittime, pericoli, nord…</span></div>`);
+    case "sk": return W(`<div class="skprev" data-skopen="${k}" data-tip="Apri il tavolo da disegno">${v?`<img src="${v}" alt="Schizzo">`:`<div class="skvuoto"><b>✏️</b>Tocca per disegnare lo schizzo<br><small>penne, simboli (Nord, accesso, vittima L/D, scavo, pericolo…), testo, foto come sfondo</small></div>`}</div>
+        ${v?`<button class="btn sm" type="button" style="margin-top:6px" data-skopen="${k}">✏️ Modifica schizzo</button>`:""}`);
     case "rows": { const rr = Array.isArray(v)?v:[]; return W(`<div data-rows="${k}">${rr.map((r,i)=>`<div class="row" style="margin-bottom:6px">${o.map(([ck,cl])=>`<input class="in up" placeholder="${esc(cl)}" data-ri="${i}" data-rc="${ck}" value="${esc(r[ck]||"")}">`).join("")}</div>`).join("")}</div>
         <button class="btn sm" type="button" data-rowadd="${k}">＋ aggiungi squadra</button>`); }
     default:   return W(`<input class="in${up}" id="${id}" data-f="${k}" value="${esc(v)}"${nomi}${ph}>`);
@@ -1269,8 +1300,7 @@ function bindFields(root, target, onCh, ns){
     const url = await riduci(f); target[k] = (Array.isArray(target[k])?target[k]:[]).concat(url); onCh(k); render(); });
   root.querySelectorAll("[data-foto] img").forEach(im=>im.onclick=()=>{ const k=im.parentNode.dataset.foto;
     ask("Togliere questa foto?",()=>{ target[k].splice(+im.dataset.i,1); onCh(k); render(); }); });
-  root.querySelectorAll("canvas[data-sk]").forEach(cv=>schizzo(cv, target, onCh));
-  root.querySelectorAll("[data-skclear]").forEach(b=>b.onclick=()=>{ ask("Cancellare lo schizzo?",()=>{ target[b.dataset.skclear]=""; onCh(b.dataset.skclear); render(); }); });
+  root.querySelectorAll("[data-skopen]").forEach(b=>{ SKT_CTX[b.dataset.skopen]={target, onCh}; b.onclick=()=>apriDisegno(b.dataset.skopen); });
   root.querySelectorAll("[data-rowadd]").forEach(b=>b.onclick=()=>{ const k=b.dataset.rowadd; target[k]=(Array.isArray(target[k])?target[k]:[]).concat({}); onCh(k); render(); });
   root.querySelectorAll("[data-rows]").forEach(box=>box.addEventListener("input", ev=>{ const el=ev.target, k=box.dataset.rows;
     target[k][+el.dataset.ri][el.dataset.rc]=el.value; onCh(k); }));
@@ -1293,16 +1323,145 @@ function applicaTriage(id,s){ const d=docById(id); d.f.F8=s; segnaCampo(d,"F8");
 function riduci(file, max, q){ max=max||1000; q=q||.6; return new Promise(res=>{ const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{
   const k=Math.min(1, max/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=im.width*k; c.height=im.height*k;
   c.getContext("2d").drawImage(im,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",q)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
-function schizzo(cv, target, onCh){
-  const k=cv.dataset.sk, x=cv.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,cv.width,cv.height);
-  x.strokeStyle="#ccd"; x.lineWidth=1; for(let i=0;i<cv.width;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,cv.height);x.stroke();} for(let j=0;j<cv.height;j+=50){x.beginPath();x.moveTo(0,j);x.lineTo(cv.width,j);x.stroke();}
-  x.fillStyle="#999"; x.font="bold 22px Arial"; x.fillText("N ↑",cv.width-60,32);
-  if(target[k]){ const im=new Image(); im.onload=()=>x.drawImage(im,0,0); im.src=target[k]; }
-  let dr=false; const pos=(e)=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]; };
-  cv.onpointerdown=e=>{ dr=true; cv.setPointerCapture(e.pointerId); x.strokeStyle="#c8102e"; x.lineWidth=4; x.lineCap="round"; x.beginPath(); x.moveTo(...pos(e)); };
-  cv.onpointermove=e=>{ if(!dr) return; x.lineTo(...pos(e)); x.stroke(); };
-  cv.onpointerup=()=>{ if(!dr) return; dr=false; target[k]=cv.toDataURL("image/jpeg",.7); onCh(k); };
+/* =====================================================================
+   TAVOLO DA DISEGNO – schizzo sito operativo (moduli 14 e 15)
+   Il disegno si salva in due forme: vettoriale (per poterlo riprendere e
+   correggere) e immagine (per il PDF ufficiale, con legenda).
+   ===================================================================== */
+const SK_W = 1000, SK_H = 1300;
+const SK_COL = [["#d7263d","Rosso"],["#111111","Nero"],["#2f7fd8","Blu"],["#22a35a","Verde"],["#f2a900","Giallo"]];
+const SK_SP = [[3,"Fine"],[6,"Medio"],[12,"Grosso"]];
+const SIMBOLI = {
+  nord:   {e:"⬆️", l:"Nord"},
+  acc:    {e:"➡️", l:"Accesso / ingresso"},
+  viva:   {e:"🟥", l:"L · Vittima viva"},
+  dec:    {e:"⬛", l:"D · Deceduto"},
+  pres:   {e:"❌", l:"Presunto punto vittima"},
+  scavo:  {e:"🟦", l:"S · Punto inizio scavo"},
+  per:    {e:"⚠️", l:"Pericolo"},
+  punt:   {e:"🪵", l:"Puntellamento"},
+  rit:    {e:"🟩", l:"R · Punto di ritrovo"},
+  gru:    {e:"🏗️", l:"Mezzo / gru"}
+};
+function disegnaSimbolo(x, k, px, py, z){
+  z = z||1; const r = 26*z; x.save(); x.translate(px,py); x.lineWidth = 4*z; x.lineJoin="round";
+  const lettera = (t, fondo, testo) => { x.fillStyle=fondo; x.beginPath(); x.arc(0,0,r,0,7); x.fill(); x.strokeStyle="#000"; x.stroke();
+    x.fillStyle=testo; x.font=`bold ${30*z}px Arial`; x.textAlign="center"; x.textBaseline="middle"; x.fillText(t,0,2*z); };
+  if(k==="nord"){ x.fillStyle="#111"; x.beginPath(); x.moveTo(0,-r*1.4); x.lineTo(r*.7,r*.6); x.lineTo(0,r*.2); x.lineTo(-r*.7,r*.6); x.closePath(); x.fill();
+    x.font=`bold ${26*z}px Arial`; x.textAlign="center"; x.fillText("N",0,r*1.5); }
+  if(k==="acc"){ x.strokeStyle="#22a35a"; x.fillStyle="#22a35a"; x.lineWidth=7*z; x.beginPath(); x.moveTo(-r*1.3,0); x.lineTo(r*.6,0); x.stroke();
+    x.beginPath(); x.moveTo(r*1.3,0); x.lineTo(r*.4,-r*.7); x.lineTo(r*.4,r*.7); x.closePath(); x.fill(); }
+  if(k==="viva") lettera("L","#d7263d","#fff");
+  if(k==="dec") lettera("D","#111","#fff");
+  if(k==="pres"){ x.strokeStyle="#d7263d"; x.lineWidth=7*z; x.beginPath(); x.moveTo(-r,-r); x.lineTo(r,r); x.moveTo(r,-r); x.lineTo(-r,r); x.stroke();
+    x.setLineDash([6*z,6*z]); x.lineWidth=3*z; x.beginPath(); x.arc(0,0,r*1.35,0,7); x.stroke(); }
+  if(k==="scavo"){ x.fillStyle="#2f7fd8"; x.fillRect(-r,-r,2*r,2*r); x.strokeStyle="#000"; x.strokeRect(-r,-r,2*r,2*r);
+    x.fillStyle="#fff"; x.font=`bold ${30*z}px Arial`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("S",0,2*z); }
+  if(k==="per"){ x.fillStyle="#f2a900"; x.beginPath(); x.moveTo(0,-r*1.2); x.lineTo(r*1.15,r*.9); x.lineTo(-r*1.15,r*.9); x.closePath(); x.fill(); x.strokeStyle="#000"; x.stroke();
+    x.fillStyle="#000"; x.font=`bold ${32*z}px Arial`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("!",0,r*.25); }
+  if(k==="punt"){ x.strokeStyle="#8a5a2b"; x.lineWidth=9*z; x.beginPath(); x.moveTo(-r,-r); x.lineTo(r,-r); x.moveTo(0,-r); x.lineTo(0,r); x.moveTo(-r*.8,r); x.lineTo(r*.8,r); x.stroke(); }
+  if(k==="rit"){ x.fillStyle="#22a35a"; x.fillRect(-r,-r,2*r,2*r); x.strokeStyle="#000"; x.strokeRect(-r,-r,2*r,2*r);
+    x.fillStyle="#fff"; x.font=`bold ${30*z}px Arial`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("R",0,2*z); }
+  if(k==="gru"){ x.fillStyle="#f28c00"; x.fillRect(-r*1.2,-r*.6,r*2.4,r*1.2); x.strokeStyle="#000"; x.strokeRect(-r*1.2,-r*.6,r*2.4,r*1.2);
+    x.fillStyle="#000"; x.font=`bold ${24*z}px Arial`; x.textAlign="center"; x.textBaseline="middle"; x.fillText("GRU",0,2*z); }
+  x.restore();
 }
+/* disegna tutto il contenuto su un canvas 1000x1300 */
+function disegnaTutto(x, V, opz){
+  opz = opz||{};
+  x.fillStyle="#fff"; x.fillRect(0,0,SK_W,SK_H);
+  if(V._bgImg) x.drawImage(V._bgImg, 0, 0, SK_W, SK_H);
+  if(V.griglia && !V._bgImg){ x.strokeStyle="#dfe4ea"; x.lineWidth=1; for(let i=50;i<SK_W;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,SK_H);x.stroke();} for(let j=50;j<SK_H;j+=50){x.beginPath();x.moveTo(0,j);x.lineTo(SK_W,j);x.stroke();} }
+  V.items.forEach((it,i)=>{
+    if(opz.evid===i){ x.save(); x.shadowColor="#f2a900"; x.shadowBlur=18; }
+    if(it.t==="p"){ x.strokeStyle=it.c; x.lineWidth=it.w; x.lineCap="round"; x.lineJoin="round"; x.beginPath(); it.pts.forEach(([a,b],j)=>j?x.lineTo(a,b):x.moveTo(a,b)); if(it.pts.length===1) x.lineTo(it.pts[0][0]+.1,it.pts[0][1]); x.stroke(); }
+    if(it.t==="s") disegnaSimbolo(x, it.k, it.x, it.y, it.z||1);
+    if(it.t==="x"){ x.font=`bold ${it.f||32}px Arial`; x.textBaseline="middle"; x.lineWidth=6; x.strokeStyle="#fff"; x.strokeText(it.txt,it.x,it.y); x.fillStyle=it.c; x.fillText(it.txt,it.x,it.y); }
+    if(opz.evid===i) x.restore();
+  });
+  if(opz.legenda){
+    const usati = legendaUsati(V); if(!usati.length) return;
+    const h = altezzaLegenda(V), y0 = SK_H; x.fillStyle="#fff"; x.fillRect(0,y0,SK_W,h); x.strokeStyle="#000"; x.lineWidth=2; x.strokeRect(1,y0+1,SK_W-2,h-2);
+    usati.forEach((k,i)=>{ const cx = 40+(i%2)*500, cy = y0+33+Math.floor(i/2)*46; disegnaSimbolo(x,k,cx,cy,.6); x.fillStyle="#000"; x.font="bold 22px Arial"; x.textAlign="left"; x.textBaseline="middle"; x.fillText(SIMBOLI[k].l, cx+36, cy); });
+  }
+}
+function legendaUsati(V){ return [...new Set(V.items.filter(i=>i.t==="s").map(i=>i.k))]; }
+function altezzaLegenda(V){ const n=legendaUsati(V).length; return n ? 46*Math.ceil(n/2)+20 : 0; }
+function vettore(target, k){
+  let V=null; try{ V = target[k+"_v"] ? JSON.parse(target[k+"_v"]) : null; }catch(e){}
+  V = V || {items:[], griglia:true, bg:target[k]||null};   // disegni vecchi: l'immagine diventa lo sfondo
+  return V;
+}
+let SKT = null;
+function apriDisegno(k){
+  const {target, onCh} = SKT_CTX[k]; const V = vettore(target,k);
+  let stru = {tipo:"p", c:"#d7263d", w:6, sim:null}, storia=[];
+  const o=document.createElement("div"); o.className="ov skov"; o.innerHTML = `<div class="skwrap">
+    <div class="sktool">
+      <div class="skrow">${SK_COL.map(([c,n],i)=>`<button class="skc${i?"":" on"}" data-c="${c}" style="background:${c}" aria-label="${n}" data-tip="Penna ${n.toLowerCase()}"></button>`).join("")}
+        <span class="sksep"></span>${SK_SP.map(([w,n],i)=>`<button class="skw${i===1?" on":""}" data-w="${w}" data-tip="Tratto ${n.toLowerCase()}"><i style="height:${w}px"></i></button>`).join("")}
+        <span class="sksep"></span><button class="skb" data-t="x" data-tip="Scrivi un testo">🔤</button><button class="skb" data-t="g" data-tip="Gomma: tocca un tratto o un simbolo">🧽</button></div>
+      <div class="skrow sksim">${Object.entries(SIMBOLI).map(([k2,s])=>`<button class="sks" data-s="${k2}" data-tip="${esc(s.l)}"><canvas width="64" height="64" data-ico="${k2}"></canvas></button>`).join("")}</div>
+      <div class="skhint" id="skHint">✏️ Penna: disegna col dito, la penna o il mouse</div>
+    </div>
+    <div class="skarea"><canvas id="skCv" width="${SK_W}" height="${SK_H}"></canvas></div>
+    <div class="skbar"><button id="skUndo">↶ Annulla</button><button id="skBg">🖼️ Sfondo</button><button id="skGr">▦ Griglia</button><button id="skAll">🗑️ Tutto</button><button id="skOk" class="ok">✅ FATTO</button></div>
+  </div>`;
+  document.body.appendChild(o);
+  o.querySelectorAll("canvas[data-ico]").forEach(c=>{ const x=c.getContext("2d"); x.scale(64/120,64/120); disegnaSimbolo(x,c.dataset.ico,60,60,1.25); });
+  const cv=o.querySelector("#skCv"), x=cv.getContext("2d"), hint=o.querySelector("#skHint");
+  const ridisegna=(ev)=>disegnaTutto(x,V,{evid:ev});
+  if(V.bg){ const im=new Image(); im.onload=()=>{ V._bgImg=im; ridisegna(); }; im.src=V.bg; }
+  ridisegna();
+  const scegli=(sel,el)=>{ o.querySelectorAll(sel).forEach(b=>b.classList.remove("on")); if(el) el.classList.add("on"); };
+  o.querySelectorAll(".skc").forEach(b=>b.onclick=()=>{ stru.tipo="p"; stru.c=b.dataset.c; scegli(".skc",b); scegli(".skb,.sks"); hint.textContent="✏️ Penna: disegna col dito, la penna o il mouse"; });
+  o.querySelectorAll(".skw").forEach(b=>b.onclick=()=>{ stru.w=+b.dataset.w; scegli(".skw",b); if(stru.tipo!=="p"){ stru.tipo="p"; scegli(".skb,.sks"); } });
+  o.querySelectorAll(".skb").forEach(b=>b.onclick=()=>{ stru.tipo=b.dataset.t; scegli(".skb,.sks",b);
+    hint.textContent = stru.tipo==="x" ? "🔤 Tocca dove vuoi scrivere" : "🧽 Tocca il tratto, il simbolo o il testo da togliere"; });
+  o.querySelectorAll(".sks").forEach(b=>b.onclick=()=>{ stru.tipo="s"; stru.sim=b.dataset.s; scegli(".skb,.sks",b); hint.textContent="📍 Tocca dove mettere: "+SIMBOLI[stru.sim].l; });
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return [Math.round((e.clientX-r.left)*SK_W/r.width), Math.round((e.clientY-r.top)*SK_H/r.height)]; };
+  const vicino=(p)=>{ let best=-1, bd=40; V.items.forEach((it,i)=>{ const pts = it.t==="p"?it.pts:[[it.x,it.y]];
+    pts.forEach(([a,b])=>{ const d=Math.hypot(a-p[0],b-p[1]); if(d<bd){ bd=d; best=i; } }); }); return best; };
+  let tratto=null;
+  cv.onpointerdown=e=>{ e.preventDefault(); const p=pos(e);
+    if(stru.tipo==="p"){ cv.setPointerCapture(e.pointerId); tratto={t:"p",c:stru.c,w:stru.w,pts:[p]}; V.items.push(tratto); storia.push("add"); ridisegna(); return; }
+    if(stru.tipo==="s"){ V.items.push({t:"s",k:stru.sim,x:p[0],y:p[1],z:1}); storia.push("add"); ridisegna(); return; }
+    if(stru.tipo==="g"){ const i=vicino(p); if(i<0) return toast("Niente da togliere qui"); const tolto=V.items.splice(i,1)[0]; storia.push({del:tolto,i}); ridisegna(); return; }
+    if(stru.tipo==="x"){ const s=sheet(`<h2>🔤 Testo sullo schizzo</h2><input class="in up" id="skTx" placeholder="es. SCALA CROLLATA, CUCINA, VIA ROMA"><div class="row" style="margin-top:10px">${[[24,"Piccolo"],[32,"Medio"],[46,"Grande"]].map(([f,n],i)=>`<button class="btn sm${i===1?" amb":""}" data-f="${f}">${n}</button>`).join("")}</div><button class="btn pri blk" style="margin-top:10px" id="skTxOk">METTI IL TESTO</button>`);
+      s.style.zIndex=70; let f=32; const inp=s.querySelector("#skTx"); maiuscolo(inp); setTimeout(()=>inp.focus(),100);
+      s.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ f=+b.dataset.f; s.querySelectorAll("[data-f]").forEach(z=>z.classList.remove("amb")); b.classList.add("amb"); });
+      s.querySelector("#skTxOk").onclick=()=>{ const t=inp.value.trim().toUpperCase(); if(!t) return s.remove(); V.items.push({t:"x",txt:t,x:p[0],y:p[1],c:stru.c==="#f2a900"?"#111":stru.c,f}); storia.push("add"); s.remove(); ridisegna(); };
+    }
+  };
+  cv.onpointermove=e=>{ if(!tratto) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; evs.forEach(ev=>tratto.pts.push(pos(ev))); ridisegna(); };
+  cv.onpointerup=cv.onpointercancel=()=>{ if(tratto){ // semplifica i punti troppo vicini
+      tratto.pts = tratto.pts.filter((p,i,a)=>!i || i===a.length-1 || Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1])>2); tratto=null; } };
+  o.querySelector("#skUndo").onclick=()=>{ const u=storia.pop(); if(!u) return toast("Niente da annullare"); if(u==="add") V.items.pop(); else V.items.splice(u.i,0,u.del); ridisegna(); };
+  o.querySelector("#skGr").onclick=()=>{ V.griglia=!V.griglia; ridisegna(); };
+  o.querySelector("#skAll").onclick=()=>ask("Cancellare tutto il disegno?",()=>{ V.items=[]; storia=[]; ridisegna(); });
+  o.querySelector("#skBg").onclick=()=>{
+    const s=sheet(`<h2>🖼️ Sfondo dello schizzo</h2><p>Disegna sopra una foto del sito, una planimetria o una mappa.</p>
+      <button class="opt" id="bgF"><span class="e">📷</span><span><b>Foto o immagine</b><span>Scatta o scegli dal telefono</span></span></button>
+      ${V.bg?`<button class="opt" id="bgX"><span class="e">⬜</span><span><b>Togli lo sfondo</b><span>Torna al foglio bianco</span></span></button>`:""}`); s.style.zIndex=70;
+    s.querySelector("#bgF").onclick=()=>{ const i=document.createElement("input"); i.type="file"; i.accept="image/*";
+      i.onchange=async()=>{ if(!i.files[0]) return; const u=await sfondo(i.files[0]); V.bg=u; const im=new Image(); im.onload=()=>{ V._bgImg=im; ridisegna(); }; im.src=u; s.remove(); }; i.click(); };
+    const x2=s.querySelector("#bgX"); if(x2) x2.onclick=()=>{ V.bg=null; V._bgImg=null; s.remove(); ridisegna(); };
+  };
+  o.querySelector("#skOk").onclick=()=>{
+    const out=document.createElement("canvas"); out.width=SK_W; out.height=SK_H+altezzaLegenda(V); disegnaTutto(out.getContext("2d"),V,{legenda:true});
+    const vuoto = !V.items.length && !V.bg;
+    const salva = Object.assign({}, V); delete salva._bgImg;
+    target[k] = vuoto ? "" : out.toDataURL("image/jpeg",.82); target[k+"_v"] = vuoto ? "" : JSON.stringify(salva);
+    onCh(k); onCh(k+"_v"); o.remove(); render(); toast(vuoto?"Schizzo vuoto":"✅ Schizzo salvato");
+  };
+}
+/* sfondo adattato al foglio 1000x1300 (taglio centrato) */
+function sfondo(file){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{
+  const c=document.createElement("canvas"); c.width=SK_W; c.height=SK_H; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,SK_W,SK_H);
+  const k=Math.min(SK_W/im.width, SK_H/im.height), w=im.width*k, h=im.height*k; x.globalAlpha=.75; x.drawImage(im,(SK_W-w)/2,(SK_H-h)/2,w,h);
+  res(c.toDataURL("image/jpeg",.7)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
+const SKT_CTX = {};
+
 function guida(t,g){ sheet(`<h2>❓ ${esc(t)}</h2><p style="color:var(--text);font-size:15px">${esc(g)}</p><p style="font-size:12px">Dalla guida alla compilazione SGO (DCESTAB rev. 1.0).</p><button class="btn blk" onclick="closeSheets()">HO CAPITO</button>`); }
 
 /* ---------- MODULO 17: calcolo automatico ---------- */
@@ -1462,7 +1621,7 @@ async function unpack(str){
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 function senzaFoto(d){ const c = JSON.parse(JSON.stringify(d)); const m=M(d.mod);
-  (m.f||[]).forEach(f=>{ if(f[2]==="foto"||f[2]==="sk") delete c.f[f[0]]; }); c.hist = c.hist.slice(-15); return c; }
+  (m.f||[]).forEach(f=>{ if(f[2]==="foto"||f[2]==="sk"){ delete c.f[f[0]]; delete c.f[f[0]+"_v"]; } }); c.hist = c.hist.slice(-15); return c; }
 async function linkDi(id){
   const d = docById(id), ev = evById(d.ev);
   const p = await pack({v:1, ev:{id:ev.id,nome:ev.nome,tipo:ev.tipo,luogo:ev.luogo,area:ev.area,settore:ev.settore,squadra:ev.squadra,inizio:ev.inizio,fine:ev.fine},
@@ -1688,18 +1847,45 @@ const SOLO_APP = {"08":["test","foto"],"09":["gps"],"13":["foto"],"14":["foto"],
 function hv(v,t){ if(v==null||v==="") return ""; if(Array.isArray(v)) return v.join(", ");
   if(t==="d") return fD(v); if(t==="dt") return fDTL(v); if(t==="yn") return v==="si"?"SI":"NO"; return v; }
 function htmlStampa(ids){
-  return ids.map((id,ix)=>{ const d=docById(id), m=M(d.mod), c=col(d.mod), ev=evById(d.ev)||{};
-    let H = `<div class="pm" style="--pc:${c};${ix?"break-before:page;page-break-before:always;":""}">
-      <table class="ptop"><tr><td class="pl"><img src="${LOGO_BASE}logo-vvf.png"><img src="${LOGO_BASE}logo-usar.png"></td>
-        <td class="pt1">VIGILI DEL FUOCO<small>USAR M SARDEGNA</small></td>
-        <td class="nn" style="background:${c}">${d.mod}</td><td class="tt">${esc(m.t)}</td></tr></table>`;
-    const ts = TESTATA[m.h] || TESTATA.N;
-    const hc = ts.map(([k,l])=>[l, (k==="inizio"||k==="fine")?fDTL(d.head[k]):d.head[k]]);
-    if(m.h==="N") hc.push(["N°", d.num]);
-    H += `<table>${chunk(hc, 4).map(r=>"<tr>"+r.map(([l,v])=>`<td class="hk">${esc(l)}</td><td class="hv">${esc(v||"")}</td>`).join("")+"</tr>").join("")}</table>`;
-    if(m.extra) H += `<table><tr>${m.extra.map(([k,l])=>`<td class="hk">${esc(l)}</td><td class="hv">${esc(d.f[k]||"")}</td>`).join("")}</tr></table>`;
-    if(SOTTOTITOLO[d.mod]) H += `<div class="pnote" style="padding:3px 6px;border-top:1px solid #000;font-style:italic">${esc(SOTTOTITOLO[d.mod])}</div>`;
-    if(m.k==="check"){ let i=0;
+  const out=[]; let primo=true;
+  ids.forEach(id=>{ const d=docById(id); if(!d) return; const m=M(d.mod), c=col(d.mod);
+    const corpi = corpiStampa(d,m,c);
+    corpi.forEach((corpo,i)=>{ out.push(paginaStampa(d,m,c,corpo,i+1,corpi.length,primo)); primo=false; });
+  });
+  return out.join("");
+}
+/* una pagina del modulo: intestazione, testata (con PAG. N° … DI …), contenuto, piè DCESTAB — come il cartaceo */
+function paginaStampa(d,m,c,corpo,p,n,primo){
+  const T = STAMPA.testata[m.h] || STAMPA.testata.N, ts = TESTATA[m.h] || TESTATA.N;
+  const hc = ts.map(([k,l])=>[l, (k==="inizio"||k==="fine")?fDTL(d.head[k]):d.head[k]]);
+  if(m.h==="N") hc.push(["N°", d.num]);
+  if(T.pag) hc.push(["PAG. N°", p], ["DI", n]);
+  let H = `<div class="pm${STAMPA.or[d.mod]==="L"?" land":""}" style="--pc:${c};${primo?"":"break-before:page;page-break-before:always;"}">
+    <table class="ptop"><tr><td class="pl"><img src="${LOGO_BASE}logo-vvf.png"><img src="${LOGO_BASE}logo-usar.png"></td>
+      <td class="pt1">VIGILI DEL FUOCO<small>USAR M SARDEGNA</small></td>
+      <td class="nn" style="background:${c}">${d.mod}</td><td class="tt">${esc(m.t)}</td></tr></table>`;
+  H += `<table>${chunk(hc, T.per).map(r=>"<tr>"+r.map(([l,v])=>`<td class="hk">${esc(l)}</td><td class="hv">${esc(v==null?"":v)}</td>`).join("")+"</tr>").join("")}</table>`;
+  if(m.extra) H += `<table><tr>${m.extra.map(([k,l])=>`<td class="hk">${esc(l)}</td><td class="hv">${esc(d.f[k]||"")}</td>`).join("")}</tr></table>`;
+  if(SOTTOTITOLO[d.mod]) H += `<div class="pnote" style="padding:3px 6px;border-top:1px solid #000;font-style:italic">${esc(SOTTOTITOLO[d.mod])}</div>`;
+  H += corpo;
+  H += `<table class="pfoot"><tr><td colspan="6" style="text-align:center;border-right:none;border-bottom:1px solid #000">DCESTAB – SISTEMA DI GESTIONE OPERATIVA USAR</td></tr>
+    <tr><td>${d.mod}</td><td>${esc(m.t)}</td><td>RDC · UCC · SCC · MODULO</td><td>REV. 1.0</td><td style="text-align:right">08/06/2021</td></tr></table></div>`;
+  return H;
+}
+/* contenuto: i registri si dividono in pagine con lo stesso numero di righe del modulo originale */
+function corpiStampa(d,m,c){
+  let H = "";
+  if(m.k==="reg"){
+    const rs=d.rows.filter(r=>!r.del).sort((a,b)=>(a.dt||"").localeCompare(b.dt||"")||a.at-b.at), RP=STAMPA.righe[d.mod]||12;
+    const hR = (Math.floor((m.extra?122:132)/RP*10)/10)+"mm";   // righe alte come sul modulo cartaceo
+    const pagine=[]; for(let i=0;i<Math.max(1,rs.length);i+=RP) pagine.push(rs.slice(i,i+RP));
+    if(rs.length && rs.length%RP===0) {} // pagina piena: nessuna pagina vuota in più
+    return pagine.map((pr,pi)=>{ const base=pi*RP;
+      return `<table class="preg"><thead><tr><th style="width:6%">N°</th>${m.noDt?"":`<th style="width:12%">${esc(m.dtl||"Giorno mese ora")}</th>`}${m.col.map(([k,l])=>`<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>
+        ${pr.map((r,i)=>`<tr style="height:${hR}"><td>${base+i+1}</td>${m.noDt?"":`<td>${fDTL(r.dt)}</td>`}${m.col.map(([k,l,t])=>`<td class="pval">${esc(hv(r.v[k],t))}</td>`).join("")}</tr>`).join("")}
+        ${Array.from({length:RP-pr.length},(_,i)=>`<tr style="height:${hR}"><td class="vuota">${base+pr.length+i+1}</td>${m.noDt?"":"<td></td>"}${m.col.map(()=>"<td></td>").join("")}</tr>`).join("")}</tbody></table>`; });
+  }
+  if(m.k==="check"){ let i=0;
       const cella = (it,s) => `<td style="width:50%"><span class="pcb">${s.on?"X":""}</span>${esc(it)}${s.nt?` <i>${esc(s.nt)}</i>`:""}</td>`;
       m.sez.forEach(([t,items])=>{ const cs = items.map(it=>cella(it, d.ck[String(i++)]||{}));
         H += `<div class="psec" style="background:${c}">${esc(t)}</div><table>`;
@@ -1707,21 +1893,15 @@ function htmlStampa(ids){
         H += "</table>"; });
       H += `<div class="psec" style="background:${c}">${esc(m.note)}</div><div class="pval" style="padding:4px 6px;min-height:22mm">${esc(d.f.note||"")}</div>`;
     }
-    if(m.k==="reg"){ const rs=d.rows.filter(r=>!r.del).sort((a,b)=>(a.dt||"").localeCompare(b.dt||"")||a.at-b.at);
-      const extraRows = Math.max(0, 12-rs.length);
-      H += `<table><thead><tr><th style="width:7%">N°</th>${m.noDt?"":`<th style="width:13%">${esc(m.dtl||"Giorno mese ora")}</th>`}${m.col.map(([k,l])=>`<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>
-        ${rs.map((r,i)=>`<tr><td>${i+1}</td>${m.noDt?"":`<td>${fDTL(r.dt)}</td>`}${m.col.map(([k,l,t])=>`<td class="pval">${esc(hv(r.v[k],t))}</td>`).join("")}</tr>`).join("")}
-        ${Array.from({length:extraRows},(_,i)=>`<tr><td style="height:7mm">${rs.length+i+1}</td>${m.noDt?"":"<td></td>"}${m.col.map(()=>"<td></td>").join("")}</tr>`).join("")}</tbody></table>`;
-    }
-    if(m.k==="form"){ let rows=[];
+  if(m.k==="form"){ let rows=[];
       const flush=()=>{ if(rows.length){ H += "<table>"+rows.join("")+"</table>"; rows=[]; } };
       const extra = SOLO_APP[d.mod]||[], dopo = [];
       m.f.forEach(f=>{ const [k,l,t,o]=f;
         if(extra.includes(k)){ const v=d.f[k]; if(v && (!Array.isArray(v)||v.length)) dopo.push(f); return; }
-        if(k==="§"){ flush(); H += `<div class="psec" style="background:${c}">${esc(l)}</div>`; return; }
+        if(k==="§"){ flush(); H += `<div class="psec" style="background:${c};${/schizzo/i.test(l)?"break-before:page;page-break-before:always;":""}">${esc(l)}${/schizzo/i.test(l)?" · SGO "+d.mod+" "+esc(m.t)+(d.f.E1?" · ID SITO "+esc(d.f.E1):""):""}</div>`; return; }
         const v = d.f[k];
         if(t==="foto"){ flush(); if(Array.isArray(v)&&v.length) H += `<div class="pph" style="padding:3px">${v.map(p=>`<img src="${p}">`).join("")}</div>`; return; }
-        if(t==="sk"){ flush(); H += v ? `<div style="padding:3px;text-align:center"><img class="pimg" src="${v}"></div>` : `<div style="height:70mm;border-bottom:1px solid #000"></div>`; return; }
+        if(t==="sk"){ flush(); H += v ? `<div style="padding:3px;text-align:center"><img class="pimg" src="${v}"></div>` : `<div style="height:200mm;border:1px solid #000"></div>`; return; }
         if(t==="rows"){ flush(); const rr=Array.isArray(v)?v:[]; H += `<table><thead><tr><th style="width:6%">N°</th>${o.map(([,cl])=>`<th>${esc(cl)}</th>`).join("")}</tr></thead>${rr.concat(Array(Math.max(0,6-rr.length)).fill({})).map((r,i)=>`<tr><td style="height:6mm">${i+1}</td>${o.map(([ck])=>`<td>${esc(r[ck]||"")}</td>`).join("")}</tr>`).join("")}</table>`; return; }
         if(t==="sel"||t==="multi"||t==="yn"){ const opts = t==="yn"?[["si","SI"],["no","NO"]]:o.map(x=>[x,x]); const a = Array.isArray(v)?v:[v];
           rows.push(`<tr><td class="hk" style="width:38%;white-space:normal">${esc(l)}</td><td>${opts.map(([val,lab])=>`<span style="white-space:nowrap;margin-right:9px"><span class="pcb">${a.includes(val)?"X":""}</span>${esc(lab)}</span>`).join(" ")}</td></tr>`); return; }
@@ -1732,8 +1912,7 @@ function htmlStampa(ids){
           if(t==="foto") H += `<div class="pph" style="padding:3px">${v.map(p=>`<img src="${p}">`).join("")}</div>`;
           else H += `<table><tr><td class="hk" style="width:38%;white-space:normal">${esc(l)}</td><td class="pval">${esc(hv(v,t))}</td></tr></table>`; }); }
     }
-    H += `<table class="pfoot"><tr><td>DCESTAB – SISTEMA DI GESTIONE OPERATIVA USAR</td><td>${d.mod}</td><td>${esc(m.t)}</td><td>RDC · UCC · SCC · MODULO</td><td>REV. 1.0</td><td style="text-align:right">08/06/2021</td></tr></table></div>`;
-    return H; }).join("");
+  return [H];
 }
 let LOGO_BASE = "", LOGHI_DATI = {};
 (async()=>{ for(const n of ["logo-vvf.png","logo-usar.png"]){ try{ const b = await (await fetch(n)).blob();
@@ -1744,7 +1923,8 @@ function paginaPDF(ids){
   let body = htmlStampa(ids); LOGO_BASE = "";
   Object.entries(LOGHI_DATI).forEach(([n,u])=>{ body = body.split(location.href.split("#")[0].replace(/[^/]*$/,"")+n).join(u); });
   const css = [...document.querySelectorAll("style")].map(x=>x.textContent).join("\n").match(/#print [^{]+\{[^}]*\}/g).join("\n");
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:9mm}body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#000}'+css+'<\/style><\/head><body><div id="print">'+body+'<\/div><\/body><\/html>';
+  const land = ids.every(id=>{ const d=docById(id); return d && STAMPA.or[d.mod]==="L"; });
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4'+(land?' landscape':'')+';margin:9mm}body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#000}'+css+'<\/style><\/head><body><div id="print">'+body+'<\/div><\/body><\/html>';
 }
 function chunk(a,n){ const r=[]; for(let i=0;i<a.length;i+=n) r.push(a.slice(i,i+n)); return r; }
 
