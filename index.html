@@ -687,8 +687,8 @@ const TESTATA = {
    Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
-const VERSIONE = "1.6";
-const REVISIONE = "02/12/2026";
+const VERSIONE = "1.7";
+const REVISIONE = "06/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
 const DEMO = !/github\.io$|^localhost$|^127\./.test(location.hostname);
@@ -1277,9 +1277,9 @@ function bindFields(root, target, onCh, ns){
 }
 function bindDoc(d, m){
   const main = $("#main");
-  main.querySelectorAll("[data-h]").forEach(el=>el.addEventListener("input",()=>{ d.head[el.dataset.h]=el.value; touch(d,"Testata"); }));
+  main.querySelectorAll("[data-h]").forEach(el=>el.addEventListener("input",()=>{ d.head[el.dataset.h]=el.value; segnaCampo(d,"h:"+el.dataset.h); touch(d,"Testata"); }));
   const lab = (k) => { const f=(m.f||m.extra||[]).find(x=>x[0]===k); return f?f[1].split(" ")[0]:k; };
-  bindFields(main, d.f, (k)=>{ touch(d, "Campo "+lab(k)); if(m.triage) sugTriage(d); }, "f");
+  bindFields(main, d.f, (k)=>{ segnaCampo(d,k); touch(d, "Campo "+lab(k)); if(m.triage) sugTriage(d); }, "f");
   if(m.triage) sugTriage(d);
 }
 function sugTriage(d){
@@ -1289,7 +1289,7 @@ function sugTriage(d){
   else if(n(f.F6)>0){ s="C"; why="dispersi non confermati"; } else if(n(f.F7)>0){ s="D"; why="solo deceduti"; }
   el.innerHTML = s||why ? `<div class="suggest">🧭 Suggerito: <b>${s||"?"}</b> – ${why}${s&&f.F8!==s?` · <u onclick="applicaTriage('${d.id}','${s}')">applica</u>`:""}</div>` : "";
 }
-function applicaTriage(id,s){ const d=docById(id); d.f.F8=s; touch(d,"Triage "+s); render(); }
+function applicaTriage(id,s){ const d=docById(id); d.f.F8=s; segnaCampo(d,"F8"); touch(d,"Triage "+s); render(); }
 function riduci(file, max, q){ max=max||1000; q=q||.6; return new Promise(res=>{ const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{
   const k=Math.min(1, max/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=im.width*k; c.height=im.height*k;
   c.getContext("2d").drawImage(im,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",q)); }; im.src=r.result; }; r.readAsDataURL(file); }); }
@@ -1317,7 +1317,7 @@ function calcolaSit(id){
     s11s:String(Math.max(0, siti.size-R.length)), s12:String(R.filter(r=>r.f.G6==="3"&&r.f.G12!=="si").length), s13:String(R.filter(r=>r.f.G6==="4"&&r.f.G12!=="si").length),
     s14:String(R.filter(r=>r.f.G6==="5"&&r.f.G12!=="si").length), s15g:String(Math.max(est.length,vit)),
     s16g:String(est.filter(x=>x.f.V9==="Viva").length), s17g:String(est.filter(x=>x.f.V9==="Deceduta").length)});
-  touch(d,"Calcolo automatico"); render(); toast("Numeri aggiornati da "+(tri.length+rap.length+est.length)+" schede e dall'elenco vittime");
+  Object.keys(f).filter(k=>/^s1[0-7]/.test(k)).forEach(k=>segnaCampo(d,k)); touch(d,"Calcolo automatico"); render(); toast("Numeri aggiornati da "+(tri.length+rap.length+est.length)+" schede e dall'elenco vittime");
 }
 
 /* =====================================================================
@@ -1635,9 +1635,12 @@ function importa(){
   else unisci(d, inc, P.da);
   saveDB(); INBOX=null; NAV=[{v:"eventi"},{v:"evento",ev:d.ev}]; CUR={v:"doc",ev:d.ev,doc:d.id}; render(); toast("✅ Modulo aggiornato");
 }
-function unisci(d, inc, da){ /* da=null: sincronizzazione silenziosa */
-  if(inc.upd > d.upd){ ["f","head"].forEach(k=>{ const keep = {}; (M(d.mod).f||[]).forEach(f=>{ if((f[2]==="foto"||f[2]==="sk") && d.f[f[0]]) keep[f[0]]=d.f[f[0]]; });
-    d[k] = Object.assign({}, inc[k], k==="f"?keep:{}); }); }
+function segnaCampo(d, k){ (d.ft = d.ft||{})[k] = now(); }
+function unisci(d, inc, da){ /* da=null: sincronizzazione silenziosa. I campi si uniscono uno per uno: vince l'ultimo modificato */
+  d.f = d.f||{}; d.head = d.head||{}; const ta = d.ft||{}, tb = inc.ft||{}, nuovo = inc.upd > d.upd;
+  const campi = (a, b, pref) => Object.keys(b||{}).forEach(k=>{ const x=ta[pref+k]||0, y=tb[pref+k]||0; if(y>x || (y===x && nuovo)) a[k]=b[k]; });
+  campi(d.f, inc.f, ""); campi(d.head, inc.head, "h:");
+  Object.keys(tb).forEach(k=>{ if((tb[k]||0)>(ta[k]||0)) ta[k]=tb[k]; }); d.ft = ta;
   Object.entries(inc.ck||{}).forEach(([k,s])=>{ if(!d.ck[k] || (s.at||0)>(d.ck[k].at||0)) d.ck[k]=s; });
   (inc.rows||[]).forEach(r=>{ const x=d.rows.find(y=>y.id===r.id); if(!x) d.rows.push(Object.assign(r,{ext:1})); else if((r.at||0)>(x.at||0)) Object.assign(x,r); });
   const seen = new Set(d.hist.map(h=>h.at+h.by+h.w)); inc.hist.forEach(h=>{ if(!seen.has(h.at+h.by+h.w)) d.hist.push(h); });
@@ -1732,11 +1735,14 @@ function htmlStampa(ids){
     H += `<table class="pfoot"><tr><td>DCESTAB – SISTEMA DI GESTIONE OPERATIVA USAR</td><td>${d.mod}</td><td>${esc(m.t)}</td><td>RDC · UCC · SCC · MODULO</td><td>REV. 1.0</td><td style="text-align:right">08/06/2021</td></tr></table></div>`;
     return H; }).join("");
 }
-let LOGO_BASE = "";
+let LOGO_BASE = "", LOGHI_DATI = {};
+(async()=>{ for(const n of ["logo-vvf.png","logo-usar.png"]){ try{ const b = await (await fetch(n)).blob();
+  LOGHI_DATI[n] = await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(b); }); }catch(e){} } })();
 /* pagina completa per il PDF del canale (convertita da Google): stili in linea, loghi con indirizzo completo */
 function paginaPDF(ids){
   LOGO_BASE = location.href.split("#")[0].replace(/[^/]*$/,"");
-  const body = htmlStampa(ids); LOGO_BASE = "";
+  let body = htmlStampa(ids); LOGO_BASE = "";
+  Object.entries(LOGHI_DATI).forEach(([n,u])=>{ body = body.split(location.href.split("#")[0].replace(/[^/]*$/,"")+n).join(u); });
   const css = [...document.querySelectorAll("style")].map(x=>x.textContent).join("\n").match(/#print [^{]+\{[^}]*\}/g).join("\n");
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:9mm}body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#000}'+css+'<\/style><\/head><body><div id="print">'+body+'<\/div><\/body><\/html>';
 }
