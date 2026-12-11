@@ -195,6 +195,11 @@ details.arch summary::-webkit-details-marker{display:none}
 @media (min-width:980px) and (max-height:820px){ .homegrid .hero img{width:110px} .homegrid .hero h1{font-size:24px} .incorso{padding:14px} .incorso .kp{margin-top:6px} }
 @media (min-width:1600px){ .homegrid{grid-template-columns:420px minmax(0,1fr)} }
 
+/* ===== CHIUDI PANNELLO ===== */
+.sheet{position:relative}
+.shx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:18px;font-weight:800;z-index:2;line-height:1}
+.sheet h2{padding-right:46px}
+
 /* ===== TAVOLO DA DISEGNO ===== */
 .skprev{background:#fff;border-radius:12px;overflow:hidden;cursor:pointer;border:2px solid var(--line);max-width:420px}
 .skprev img{display:block;width:100%}
@@ -251,11 +256,11 @@ details.arch summary::-webkit-details-marker{display:none}
 
 /* ===== DIDASCALIE (mouse, penna) ===== */
 [data-tip]{position:relative}
-@media (hover:hover){
-  [data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);
+@media (hover:hover) and (pointer:fine){
+  body.mouse [data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);
     background:#fff;color:#111;font:700 12px/1.3 system-ui,sans-serif;padding:6px 9px;border-radius:8px;white-space:nowrap;z-index:99;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.45);text-transform:none;letter-spacing:0}
-  [data-tip].tipd:hover::after{bottom:auto;top:calc(100% + 8px);left:auto;right:0;transform:none}
-  [data-tip].tipr:hover::after{left:0;transform:none}
+  body.mouse [data-tip].tipd:hover::after{bottom:auto;top:calc(100% + 8px);left:auto;right:0;transform:none}
+  body.mouse [data-tip].tipr:hover::after{left:0;transform:none}
 }
 
 /* tessere aree */
@@ -387,6 +392,13 @@ details.hd .bd{padding:0 14px 6px}
 #print .pfoot td{border:none;border-right:1px solid #000;padding:3px 6px;vertical-align:middle}
 #print .pfoot td:last-child{border-right:none}
 #print tr{break-inside:avoid}
+#print .pwrap{border-collapse:collapse}
+#print .pwrap>thead>tr>td,#print .pwrap>tfoot>tr>td,#print .pwrap>tbody>tr>td{border:none;padding:0}
+#print .pwrap>tbody>tr{break-inside:auto}
+#print .pwrap>tbody>tr.prompe{break-before:page;page-break-before:always}
+#print .pwrap>tfoot{display:table-footer-group}
+.pvpages .pwrap{width:100%;border-collapse:collapse}
+.pvpages .pwrap>thead>tr>td,.pvpages .pwrap>tfoot>tr>td,.pvpages .pwrap>tbody>tr>td{border:none;padding:0}
 #print thead{display:table-header-group}
 #print .pimg{max-width:100%;max-height:200mm;border:1px solid #000}
 #print .pph img{width:45mm;height:45mm;object-fit:cover;margin:2px;border:1px solid #000}
@@ -443,7 +455,7 @@ details.hd .bd{padding:0 14px 6px}
     </div>
   </div>
 </header>
-<div class="evbar" id="evbar" hidden><div class="wrap"><button class="back tipr" onclick="goBack()" aria-label="Indietro" data-tip="Indietro">‹</button><span class="tt" id="evTitle" onclick="vaiEvento()" style="cursor:pointer" data-tip="Torna alla pagina dell'evento"></span><span class="st tipd" id="evStat" data-tip="Stato del collegamento"></span></div></div>
+<div class="evbar" id="evbar" hidden><div class="wrap"><button class="back tipr" id="evBack" onclick="goBack()" aria-label="Indietro" data-tip="Indietro">‹</button><span class="tt" id="evTitle" onclick="vaiEvento()" style="cursor:pointer" data-tip="Torna alla pagina dell'evento"></span><span class="st tipd" id="evStat" data-tip="Stato del collegamento"></span></div></div>
 <main id="main"></main>
 <div id="bar"></div>
 <div id="print"></div>
@@ -718,7 +730,7 @@ const STAMPA = {
    Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
-const VERSIONE = "1.9";
+const VERSIONE = "1.10";
 const REVISIONE = "06/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
@@ -744,8 +756,8 @@ function fDT(ts){ if(!ts) return ""; const d=new Date(ts); return pad(d.getDate(
 function fD(v){ if(!v) return ""; const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[3])+" "+MESI[+m[2]-1]+" "+m[1] : v; }
 function fDTL(v){ if(!v) return ""; const d=new Date(v); return isNaN(d) ? v : fDT(d.getTime()); }
 function isoLocal(ts){ const d=new Date(ts); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes()); }
-function toast(t){ const e=document.createElement("div"); e.className="toast"; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),2600); }
-function sheet(html){ const o=document.createElement("div"); o.className="ov"; o.innerHTML='<div class="sheet">'+html+'</div>';
+function toast(t){ document.querySelectorAll(".toast").forEach(x=>x.remove()); const e=document.createElement("div"); e.className="toast"; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),2600); }
+function sheet(html){ const o=document.createElement("div"); o.className="ov"; o.innerHTML='<div class="sheet"><button class="shx" type="button" aria-label="Chiudi" onclick="this.closest(\'.ov\').remove()">✕</button>'+html+'</div>';
   o.addEventListener("click",ev=>{ if(ev.target===o) o.remove(); }); document.body.appendChild(o); return o; }
 function ask(msg, fn){ const o=sheet(`<h2>Sei sicuro?</h2><p style="color:var(--text);font-size:15px">${esc(msg)}</p>
   <div class="row"><button class="btn" id="akNo">ANNULLA</button><button class="btn pri" id="akSi">CONFERMA</button></div>`);
@@ -809,8 +821,11 @@ function statoRete(){
 function render(){
   const v = CUR.v, main = $("#main"); $("#bar").innerHTML = "";
   const ev = CUR.ev ? evById(CUR.ev) : null;
-  $("#evbar").hidden = !(ev && v!=="eventi");
+  const ext = ME && ME.ruolo==="ext";
+  $("#evbar").hidden = v==="eventi" || v==="ospite" || (!ME && v!=="import");
+  $("#evBack").hidden = ext;
   if(ev){ $("#evTitle").textContent = ev.nome; statoRete(); }
+  else { $("#evTitle").textContent = ({import:"Modulo ricevuto", verifiche:"Moduli da verificare", meteo:"Meteo"})[v] || "Indietro"; const st=$("#evStat"); if(st) st.innerHTML=""; }
   const hb=$("#btnHome"); if(hb) hb.hidden = !ME || ME.ruolo==="ext" || v==="eventi";
   if(v==="ospite") return vOspite(main);
   if(!ME && v!=="import") return vLogin(main);
@@ -903,7 +918,7 @@ function luce(d){
   const hm=x=>pad(x.getHours())+":"+pad(x.getMinutes()), dur=ms=>{ const m=Math.max(0,Math.round(ms/6e4)); return Math.floor(m/60)+"h"+pad(m%60); };
   if(t<al) return {alba:hm(al), tramonto:hm(tr), msg:"Alba fra "+dur(al-t)};
   if(t<tr) return {alba:hm(al), tramonto:hm(tr), msg:"Luce per altre "+dur(tr-t), poca:(tr-t)<90*6e4};
-  return {alba:alD?hm(alD):hm(al), tramonto:hm(tr), msg:"Buio · alba "+(alD?"fra "+dur(alD-t):"domani")};
+  return {alba:alD?hm(alD):hm(al), tramonto:hm(tr), msg:"Buio · alba alle "+(alD?hm(alD):hm(al))};
 }
 function pioggiaProssima(d){
   const h=d&&d.hourly; if(!h||!h.precipitation_probability) return null;
@@ -1070,7 +1085,8 @@ function vEvento(main, ev){
       <button class="btn sm" onclick="chiudiEvento('${ev.id}')">${ev.stato==="chiuso"?"🔓 Riapri":"🔒 Chiudi evento"}</button></div>
     </div>${footer()}</div>`;
 }
-function chiudiEvento(id){ const e=evById(id); e.stato = e.stato==="chiuso"?"aperto":"chiuso"; e.upd=now(); saveDB(); segna("EV:"+id); render(); toast(e.stato==="chiuso"?"Evento chiuso: resta consultabile":"Evento riaperto"); }
+function chiudiEvento(id){ const e=evById(id); e.stato = e.stato==="chiuso"?"aperto":"chiuso"; e.upd=now();
+  if(e.stato==="chiuso" && !e.fine){ e.fine=isoLocal(now()); e.fineAuto=1; } else if(e.stato!=="chiuso" && e.fineAuto){ e.fine=""; delete e.fineAuto; } saveDB(); segna("EV:"+id); render(); toast(e.stato==="chiuso"?"Evento chiuso: resta consultabile":"Evento riaperto"); }
 
 /* Registri e checklist: un foglio per periodo; schede: lista di fogli */
 function apriModulo(evId, mod){
@@ -1405,7 +1421,7 @@ function apriDisegno(k){
       <div class="skhint" id="skHint">✏️ Penna: disegna col dito, la penna o il mouse</div>
     </div>
     <div class="skarea"><canvas id="skCv" width="${SK_W}" height="${SK_H}"></canvas></div>
-    <div class="skbar"><button id="skUndo">↶ Annulla</button><button id="skBg">🖼️ Sfondo</button><button id="skGr">▦ Griglia</button><button id="skAll">🗑️ Tutto</button><button id="skOk" class="ok">✅ FATTO</button></div>
+    <div class="skbar"><button id="skUndo">↶ Annulla</button><button id="skBg">🖼️ Sfondo</button><button id="skGr">▦ Griglia</button><button id="skAll">🗑️ Tutto</button><button id="skOk" class="ok" data-back>✅ FATTO</button></div>
   </div>`;
   document.body.appendChild(o);
   o.querySelectorAll("canvas[data-ico]").forEach(c=>{ const x=c.getContext("2d"); x.scale(64/120,64/120); disegnaSimbolo(x,c.dataset.ico,60,60,1.25); });
@@ -1709,9 +1725,17 @@ async function aggiornaNomi(){   // l'elenco del personale si aggiorna da solo a
 async function pullEventi(){
   if(DEMO || !TOKEN) return;
   try{ const r = await api("eventi"); if(!r.ok) return; let ch=false;
-    r.eventi.forEach(se=>{ const le=evById(se.id); if(DIRTY["EV:"+se.id]) return;
+    r.eventi.forEach(se=>{ const le=evById(se.id);
+      if(se.stato==="eliminato"){ if(le){ togliEventoLocale(se.id); ch=true; } return; }
+      if(DIRTY["EV:"+se.id]) return;
       if(!le){ DB.eventi.push(se); ch=true; } else if((se.upd||0)>(le.upd||0)){ Object.assign(le,se); ch=true; } });
     if(ch){ saveDB(); if(CUR && CUR.v==="eventi") render(); } }catch(e){}
+}
+function togliEventoLocale(id){
+  DB.docs.filter(d=>d.ev===id).forEach(d=>delete DIRTY[d.id]); delete DIRTY["EV:"+id];
+  DB.docs = DB.docs.filter(d=>d.ev!==id); DB.eventi = DB.eventi.filter(e=>e.id!==id); delete SYNC[id];
+  store.set("sgo.dirty",DIRTY); store.set("sgo.sync",SYNC); saveDB();
+  if(CUR && CUR.ev===id){ NAV=[]; CUR={v:"eventi"}; toast("Questo evento è stato eliminato dal referente"); }
 }
 async function pullDocs(evId){
   if(DEMO || !TOKEN || !evId) return;
@@ -1867,10 +1891,15 @@ function paginaStampa(d,m,c,corpo,p,n,primo){
   H += `<table>${chunk(hc, T.per).map(r=>"<tr>"+r.map(([l,v])=>`<td class="hk">${esc(l)}</td><td class="hv">${esc(v==null?"":v)}</td>`).join("")+"</tr>").join("")}</table>`;
   if(m.extra) H += `<table><tr>${m.extra.map(([k,l])=>`<td class="hk">${esc(l)}</td><td class="hv">${esc(d.f[k]||"")}</td>`).join("")}</tr></table>`;
   if(SOTTOTITOLO[d.mod]) H += `<div class="pnote" style="padding:3px 6px;border-top:1px solid #000;font-style:italic">${esc(SOTTOTITOLO[d.mod])}</div>`;
-  H += corpo;
-  H += `<table class="pfoot"><tr><td colspan="6" style="text-align:center;border-right:none;border-bottom:1px solid #000">DCESTAB – SISTEMA DI GESTIONE OPERATIVA USAR</td></tr>
-    <tr><td>${d.mod}</td><td>${esc(m.t)}</td><td>RDC · UCC · SCC · MODULO</td><td>REV. 1.0</td><td style="text-align:right">08/06/2021</td></tr></table></div>`;
-  return H;
+  const F = `<table class="pfoot"><tr><td colspan="6" style="text-align:center;border-right:none;border-bottom:1px solid #000">DCESTAB – SISTEMA DI GESTIONE OPERATIVA USAR</td></tr>
+    <tr><td>${d.mod}</td><td>${esc(m.t)}</td><td>RDC · UCC · SCC · MODULO</td><td>REV. 1.0</td><td style="text-align:right">08/06/2021</td></tr></table>`;
+  if(m.k!=="form") return H + corpo + F + `</div>`;
+  /* schede: se occupano più fogli, intestazione e piè di pagina si ripetono su ogni foglio, come sul modulo cartaceo */
+  const i0 = H.indexOf("<table class=\"ptop\">"), apri = H.slice(0,i0), testa = H.slice(i0);
+  const tpl = document.createElement("template"); tpl.innerHTML = corpo;
+  const righe = [...tpl.content.children].map(el=>{ const rompe = /break-before:page/.test(el.getAttribute("style")||"");
+    return `<tr${rompe?' class="prompe"':""}><td>${el.outerHTML}</td></tr>`; }).join("");
+  return apri + `<table class="pwrap"><thead><tr><td>${testa}</td></tr></thead><tfoot><tr><td>${F}</td></tr></tfoot><tbody>${righe}</tbody></table></div>`;
 }
 /* contenuto: i registri si dividono in pagine con lo stesso numero di righe del modulo originale */
 function corpiStampa(d,m,c){
@@ -1962,6 +1991,10 @@ function openInfo(){
     <p>• <b>Operatori USAR:</b> nome e PIN squadra. Il telefono ti ricorda per 30 giorni.<br>
     • <b>Terzi (PCU, UCL, altri enti):</b> nessun PIN, aprono solo il modulo ricevuto col link (valido 7 giorni).<br>
     • PIN dimenticato? Chiedi al referente.</p>
+    <h3 style="margin:14px 0 4px;font-size:15px">Canale Telegram SGO</h3>
+    <p>• Da un modulo: <b>📤 INVIA → 📢 Canale Telegram</b>. Il PDF ufficiale va nel canale con il link per compilarlo, e viene salvato su Drive.<br>
+    • Quando un ente esterno (PCU, UCL…) compila o finisce un modulo, nel canale arriva l'avviso.<br>
+    • Un modulo scritto a mano: fotografalo e mandalo <b>nel canale o in chat al bot</b>. Scrivi nella didascalia il numero, es. <i>SGO 14</i>. Lo ritrovi nell'app da verificare.</p>
     <h3 style="margin:14px 0 4px;font-size:15px">Moduli scritti a mano</h3>
     <p>Foto e scansioni (dall'app, dal canale o mandate al bot) vengono lette da un servizio di intelligenza artificiale di Google (Gemini) e restano <b>bozze</b> finché un operatore non le controlla e conferma. L'originale resta su Drive.</p>
     <h3 style="margin:14px 0 4px;font-size:15px">Modulistica</h3>
@@ -1975,10 +2008,69 @@ function openInfo(){
     <p style="font-size:12.5px">Versione ${VERSIONE} · revisione del ${REVISIONE}${DEMO?" · <b style='color:var(--amber)'>ANTEPRIMA</b>: i dati restano su questo dispositivo":""}</p>
     ${ME?`<p>Collegato come <b>${esc(ME.nome)}</b>${ME.qual?" – "+esc(ME.qual):""}</p><button class="btn blk" onclick="esci()">Cambia utente</button>`:""}
     ${DEMO?`<button class="btn blk" style="margin-top:8px" onclick="resetDemo()">↺ Ripristina dati di esempio</button>`:""}
+    ${ME&&ME.ruolo!=="ext"?`<button class="btn blk" style="margin-top:8px" onclick="pulisciTelefono()">🧹 Pulisci questo telefono</button>
+    <button class="btn blk" style="margin-top:8px" onclick="areaReferente()">🛠️ Area referente (elimina le prove)</button>`:""}
     <button class="btn blk" style="margin-top:8px" onclick="closeSheets()">CHIUDI</button>`);
 }
 function esci(){ LG={fase:"pin",filtro:""}; ME=null; store.set("sgo.me",null); TOKEN=null; store.set("sgo.tk",null); LINK=null; store.set("sgo.link",null); closeSheets(); NAV=[]; CUR={v:"eventi"}; render(); }
+/* ---------- PULIZIA: solo questo telefono ---------- */
+function pulisciTelefono(){
+  const n=Object.keys(DIRTY).length;
+  ask((n?"ATTENZIONE: "+n+" modifiche non sono ancora state inviate e andranno perse. ":"")+"Cancello da questo telefono la copia di eventi e moduli. Nell'archivio della squadra resta tutto: lo riscarico subito.",()=>{
+    if(DEMO){ DB={eventi:[],docs:[],ver:1}; } else { DB={eventi:[],docs:[],ver:1}; DIRTY={}; SYNC={}; store.set("sgo.dirty",DIRTY); store.set("sgo.sync",SYNC); }
+    saveDB(); closeSheets(); NAV=[]; CUR={v:"eventi"}; render(); pullEventi(); toast("🧹 Telefono pulito"); });
+}
+/* ---------- AREA REFERENTE: eliminare gli eventi di prova per tutti ---------- */
+let PINADM = "";
+function areaReferente(){
+  closeSheets();
+  const o=sheet(`<h2>🛠️ Area referente</h2><p>Qui il referente elimina gli <b>eventi di prova</b> con tutti i loro moduli, <b>da tutti i telefoni</b>.</p>
+    <input class="in" id="adP" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN referente" style="text-align:center;font-size:22px;letter-spacing:6px">
+    <button class="btn pri blk" style="margin-top:10px" id="adOk">ENTRA</button>`);
+  const go2=async()=>{ PINADM=o.querySelector("#adP").value.trim(); if(!PINADM) return toast("Scrivi il PIN referente");
+    if(DEMO){ if(PINADM!=="2026") return toast("PIN referente non corretto"); o.remove(); return elencoAdmin(DB.eventi.map(e=>({id:e.id,nome:e.nome,luogo:e.luogo||"",stato:e.stato||"aperto",inizio:e.inizio,cr:e.cr,fogli:docsOf(e.id).length})).sort((a,b)=>(b.cr||0)-(a.cr||0))); }
+    try{ const r=await api("admin",{pinAdmin:PINADM}); if(!r.ok) return toast("⚠️ "+r.errore); o.remove(); elencoAdmin(r.eventi); }catch(e){ toast("Serve la rete per l'area referente"); } };
+  o.querySelector("#adOk").onclick=go2; o.querySelector("#adP").onkeydown=e=>{ if(e.key==="Enter") go2(); };
+  setTimeout(()=>o.querySelector("#adP").focus(),100);
+}
+function elencoAdmin(L){
+  const o=sheet(`<h2>🛠️ Elimina eventi di prova</h2>
+    <p>Spunta gli eventi da eliminare. Spariscono <b>da tutti i telefoni</b> con i loro moduli; i PDF su Drive vanno nel <b>cestino</b> (recuperabili per 30 giorni).</p>
+    ${L.length?`<div class="row" style="margin-bottom:8px"><button class="btn sm" id="adCh">Spunta i chiusi</button><button class="btn sm" id="adTu">Spunta tutti</button><button class="btn sm" id="adNo">Nessuno</button></div>
+    <div style="max-height:46vh;overflow:auto">${L.map(e=>`<label class="ck" style="cursor:pointer"><input type="checkbox" value="${esc(e.id)}" data-st="${esc(e.stato)}" style="width:24px;height:24px;margin:3px 6px 0 0"><span class="lt"><b>${esc(e.nome)}</b><span class="who" style="color:var(--muted)">${esc([e.luogo, e.stato==="chiuso"?"chiuso":"aperto", e.fogli+" fogli", fDTL(e.inizio)].filter(Boolean).join(" · "))}</span></span></label>`).join("")}</div>
+    <button class="btn pri blk" style="margin-top:10px" id="adDel">🗑️ ELIMINA SELEZIONATI</button>`:`<p class="sub">Nessun evento nell'archivio.</p>`}`);
+  if(!L.length) return;
+  const cbs=()=>[...o.querySelectorAll("input[type=checkbox]")];
+  o.querySelector("#adCh").onclick=()=>cbs().forEach(c=>c.checked=c.dataset.st==="chiuso");
+  o.querySelector("#adTu").onclick=()=>cbs().forEach(c=>c.checked=true);
+  o.querySelector("#adNo").onclick=()=>cbs().forEach(c=>c.checked=false);
+  o.querySelector("#adDel").onclick=()=>{ const ids=cbs().filter(c=>c.checked).map(c=>c.value); if(!ids.length) return toast("Nessun evento spuntato");
+    const nomi=L.filter(e=>ids.includes(e.id)).map(e=>e.nome);
+    ask("Eliminare "+ids.length+(ids.length>1?" eventi":" evento")+" ("+nomi.join(", ")+") con tutti i moduli, da tutti i telefoni? Non si può annullare dall'app.", async()=>{
+      if(DEMO){ ids.forEach(togliEventoLocale); o.remove(); render(); return toast("🗑️ Eliminati "+ids.length); }
+      try{ const r=await api("elimina",{pinAdmin:PINADM, ids}); if(!r.ok) return toast("⚠️ "+r.errore);
+        ids.forEach(togliEventoLocale); o.remove(); NAV=[]; CUR={v:"eventi"}; render(); toast("🗑️ Eliminati "+r.eventi+" eventi e "+r.fogli+" fogli"); }
+      catch(e){ toast("Serve la rete per eliminare"); } }); };
+}
 function resetDemo(){ ask("Cancellare i dati di prova e ripristinare l'esempio?",()=>{ DB=demoSeed(); saveDB(); closeSheets(); NAV=[]; CUR={v:"eventi"}; render(); }); }
+
+/* ---------- TASTO INDIETRO DEL TELEFONO ----------
+   chiude prima il pannello aperto, poi torna alla schermata precedente;
+   dalla Home esce solo premendo due volte */
+(()=>{ let uscita=0; const arma=()=>{ try{ history.pushState({sgo:1},""); }catch(e){} };
+  arma();
+  window.addEventListener("popstate",()=>{
+    const ovs=document.querySelectorAll(".ov");
+    if(ovs.length){ const o=ovs[ovs.length-1], b=o.querySelector("[data-back]"); b ? b.click() : o.remove(); return arma(); }
+    const ext = ME && ME.ruolo==="ext";
+    if(CUR && CUR.v!=="eventi" && !ext && ME){ goBack(); return arma(); }
+    if(Date.now()-uscita < 2500) return history.back();
+    uscita=Date.now(); toast("Premi ancora ‹ indietro per uscire dall'app"); arma();
+  });
+})();
+/* didascalie: solo con il mouse (sul telefono restavano appiccicate allo schermo) */
+document.addEventListener("pointermove", e=>{ if(e.pointerType==="mouse") document.body.classList.add("mouse"); }, {passive:true});
+document.addEventListener("pointerdown", e=>{ if(e.pointerType!=="mouse") document.body.classList.remove("mouse"); }, {passive:true});
 
 /* ---------- DIDASCALIE su touch: pressione lunga ---------- */
 (()=>{ let t=null, el=null, mangia=false;
