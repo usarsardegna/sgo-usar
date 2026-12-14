@@ -397,6 +397,10 @@ details.hd .bd{padding:0 14px 6px}
 #print .pwrap>tbody>tr{break-inside:auto}
 #print .pwrap>tbody>tr.prompe{break-before:page;page-break-before:always}
 #print .pwrap>tfoot{display:table-footer-group}
+#print .pm:not(.land) .pwrap{height:274mm}
+#print .pwrap>tbody>tr:not(.pfill){height:1px}
+#print .pwrap>tbody>tr.pfill>td{height:auto}
+#print .pwrap tbody table td{height:6.2mm}
 .pvpages .pwrap{width:100%;border-collapse:collapse}
 .pvpages .pwrap>thead>tr>td,.pvpages .pwrap>tfoot>tr>td,.pvpages .pwrap>tbody>tr>td{border:none;padding:0}
 #print thead{display:table-header-group}
@@ -730,7 +734,7 @@ const STAMPA = {
    Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
-const VERSIONE = "1.10";
+const VERSIONE = "1.11";
 const REVISIONE = "06/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
@@ -1868,8 +1872,9 @@ const SOTTOTITOLO = {
   "17":"Riassunto situazione generale delle operazioni svolte dell'emergenza o nel settore"};
 /* campi aggiunti dall'app (non presenti nel modulo cartaceo): stampati solo se compilati, in fondo come allegati */
 const SOLO_APP = {"08":["test","foto"],"09":["gps"],"13":["foto"],"14":["foto"],"15":["foto"],"16":["foto"]};
-function hv(v,t){ if(v==null||v==="") return ""; if(Array.isArray(v)) return v.join(", ");
-  if(t==="d") return fD(v); if(t==="dt") return fDTL(v); if(t==="yn") return v==="si"?"SI":"NO"; return v; }
+function hv(v,t,k){ if(v==null||v==="") return ""; if(Array.isArray(v)) return v.join(", ");
+  if(t==="d") return fD(v); if(t==="dt") return fDTL(v); if(t==="yn") return v==="si"?"SI":"NO";
+  return (k && CAMPI_NOUP.includes(k)) ? v : String(v).toUpperCase(); }   // nel PDF sempre STAMPATELLO (tranne e-mail)
 function htmlStampa(ids){
   const out=[]; let primo=true;
   ids.forEach(id=>{ const d=docById(id); if(!d) return; const m=M(d.mod), c=col(d.mod);
@@ -1898,7 +1903,7 @@ function paginaStampa(d,m,c,corpo,p,n,primo){
   const i0 = H.indexOf("<table class=\"ptop\">"), apri = H.slice(0,i0), testa = H.slice(i0);
   const tpl = document.createElement("template"); tpl.innerHTML = corpo;
   const righe = [...tpl.content.children].map(el=>{ const rompe = /break-before:page/.test(el.getAttribute("style")||"");
-    return `<tr${rompe?' class="prompe"':""}><td>${el.outerHTML}</td></tr>`; }).join("");
+    return `<tr${rompe?' class="prompe"':""}><td>${el.outerHTML}</td></tr>`; }).join("") + `<tr class="pfill"><td></td></tr>`;
   return apri + `<table class="pwrap"><thead><tr><td>${testa}</td></tr></thead><tfoot><tr><td>${F}</td></tr></tfoot><tbody>${righe}</tbody></table></div>`;
 }
 /* contenuto: i registri si dividono in pagine con lo stesso numero di righe del modulo originale */
@@ -1911,7 +1916,7 @@ function corpiStampa(d,m,c){
     if(rs.length && rs.length%RP===0) {} // pagina piena: nessuna pagina vuota in più
     return pagine.map((pr,pi)=>{ const base=pi*RP;
       return `<table class="preg"><thead><tr><th style="width:6%">N°</th>${m.noDt?"":`<th style="width:12%">${esc(m.dtl||"Giorno mese ora")}</th>`}${m.col.map(([k,l])=>`<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>
-        ${pr.map((r,i)=>`<tr style="height:${hR}"><td>${base+i+1}</td>${m.noDt?"":`<td>${fDTL(r.dt)}</td>`}${m.col.map(([k,l,t])=>`<td class="pval">${esc(hv(r.v[k],t))}</td>`).join("")}</tr>`).join("")}
+        ${pr.map((r,i)=>`<tr style="height:${hR}"><td>${base+i+1}</td>${m.noDt?"":`<td>${fDTL(r.dt)}</td>`}${m.col.map(([k,l,t])=>`<td class="pval">${esc(hv(r.v[k],t,k))}</td>`).join("")}</tr>`).join("")}
         ${Array.from({length:RP-pr.length},(_,i)=>`<tr style="height:${hR}"><td class="vuota">${base+pr.length+i+1}</td>${m.noDt?"":"<td></td>"}${m.col.map(()=>"<td></td>").join("")}</tr>`).join("")}</tbody></table>`; });
   }
   if(m.k==="check"){ let i=0;
@@ -1920,7 +1925,7 @@ function corpiStampa(d,m,c){
         H += `<div class="psec" style="background:${c}">${esc(t)}</div><table>`;
         for(let j=0;j<cs.length;j+=2) H += "<tr>"+cs[j]+(cs[j+1]||'<td style="width:50%"></td>')+"</tr>";
         H += "</table>"; });
-      H += `<div class="psec" style="background:${c}">${esc(m.note)}</div><div class="pval" style="padding:4px 6px;min-height:22mm">${esc(d.f.note||"")}</div>`;
+      H += `<div class="psec" style="background:${c}">${esc(m.note)}</div><div class="pval" style="padding:4px 6px;min-height:22mm">${esc(hv(d.f.note||"","ta","note"))}</div>`;
     }
   if(m.k==="form"){ let rows=[];
       const flush=()=>{ if(rows.length){ H += "<table>"+rows.join("")+"</table>"; rows=[]; } };
@@ -1931,15 +1936,15 @@ function corpiStampa(d,m,c){
         const v = d.f[k];
         if(t==="foto"){ flush(); if(Array.isArray(v)&&v.length) H += `<div class="pph" style="padding:3px">${v.map(p=>`<img src="${p}">`).join("")}</div>`; return; }
         if(t==="sk"){ flush(); H += v ? `<div style="padding:3px;text-align:center"><img class="pimg" src="${v}"></div>` : `<div style="height:200mm;border:1px solid #000"></div>`; return; }
-        if(t==="rows"){ flush(); const rr=Array.isArray(v)?v:[]; H += `<table><thead><tr><th style="width:6%">N°</th>${o.map(([,cl])=>`<th>${esc(cl)}</th>`).join("")}</tr></thead>${rr.concat(Array(Math.max(0,6-rr.length)).fill({})).map((r,i)=>`<tr><td style="height:6mm">${i+1}</td>${o.map(([ck])=>`<td>${esc(r[ck]||"")}</td>`).join("")}</tr>`).join("")}</table>`; return; }
+        if(t==="rows"){ flush(); const rr=Array.isArray(v)?v:[]; H += `<table><thead><tr><th style="width:6%">N°</th>${o.map(([,cl])=>`<th>${esc(cl)}</th>`).join("")}</tr></thead>${rr.concat(Array(Math.max(0,6-rr.length)).fill({})).map((r,i)=>`<tr><td style="height:6mm">${i+1}</td>${o.map(([ck])=>`<td>${esc(hv(r[ck]||"","t",ck))}</td>`).join("")}</tr>`).join("")}</table>`; return; }
         if(t==="sel"||t==="multi"||t==="yn"){ const opts = t==="yn"?[["si","SI"],["no","NO"]]:o.map(x=>[x,x]); const a = Array.isArray(v)?v:[v];
           rows.push(`<tr><td class="hk" style="width:38%;white-space:normal">${esc(l)}</td><td>${opts.map(([val,lab])=>`<span style="white-space:nowrap;margin-right:9px"><span class="pcb">${a.includes(val)?"X":""}</span>${esc(lab)}</span>`).join(" ")}</td></tr>`); return; }
-        rows.push(`<tr><td class="hk" style="width:38%;white-space:normal">${esc(l)}</td><td class="pval"${t==="ta"?' style="min-height:14mm;height:12mm"':""}>${esc(hv(v,t))}</td></tr>`);
+        rows.push(`<tr><td class="hk" style="width:38%;white-space:normal">${esc(l)}</td><td class="pval"${t==="ta"?' style="height:16mm"':""}>${esc(hv(v,t,k))}</td></tr>`);
       }); flush();
       if(dopo.length){ H += `<div class="psec" style="background:${c}">Allegati</div>`;
         dopo.forEach(([k,l,t])=>{ const v=d.f[k];
           if(t==="foto") H += `<div class="pph" style="padding:3px">${v.map(p=>`<img src="${p}">`).join("")}</div>`;
-          else H += `<table><tr><td class="hk" style="width:38%;white-space:normal">${esc(l)}</td><td class="pval">${esc(hv(v,t))}</td></tr></table>`; }); }
+          else H += `<table><tr><td class="hk" style="width:38%;white-space:normal">${esc(l)}</td><td class="pval">${esc(hv(v,t,k))}</td></tr></table>`; }); }
     }
   return [H];
 }
@@ -2054,6 +2059,11 @@ function elencoAdmin(L){
 }
 function resetDemo(){ ask("Cancellare i dati di prova e ripristinare l'esempio?",()=>{ DB=demoSeed(); saveDB(); closeSheets(); NAV=[]; CUR={v:"eventi"}; render(); }); }
 
+/* STAMPATELLO vero: il valore salvato è maiuscolo, non solo l'aspetto a schermo */
+document.addEventListener("input", e=>{ const el=e.target;
+  if(!el.matches || !el.matches(".in.up")) return;
+  const v=el.value.toUpperCase(); if(v===el.value) return;
+  const a=el.selectionStart, b=el.selectionEnd; el.value=v; try{ el.setSelectionRange(a,b); }catch(x){} }, true);
 /* ---------- TASTO INDIETRO DEL TELEFONO ----------
    chiude prima il pannello aperto, poi torna alla schermata precedente;
    dalla Home esce solo premendo due volte */
