@@ -734,7 +734,7 @@ const STAMPA = {
    Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
-const VERSIONE = "1.11";
+const VERSIONE = "1.12";
 const REVISIONE = "06/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
@@ -2067,9 +2067,14 @@ document.addEventListener("input", e=>{ const el=e.target;
 /* ---------- TASTO INDIETRO DEL TELEFONO ----------
    chiude prima il pannello aperto, poi torna alla schermata precedente;
    dalla Home esce solo premendo due volte */
-(()=>{ let uscita=0; const arma=()=>{ try{ history.pushState({sgo:1},""); }catch(e){} };
-  arma();
-  window.addEventListener("popstate",()=>{
+(()=>{ let uscita=0, armato=false;
+  const arma=()=>{ try{ history.pushState({sgo:1},""); armato=true; }catch(e){} };
+  /* Chrome e Samsung Internet saltano le voci create prima che l'utente tocchi la pagina:
+     per questo la voce di riserva si crea al primo tocco, non all'apertura (altrimenti "indietro" tornava alla Suite) */
+  if(navigator.userActivation && navigator.userActivation.hasBeenActive) arma();
+  const primo=()=>{ if(!armato) arma(); };
+  ["pointerdown","touchstart","keydown"].forEach(t=>document.addEventListener(t, primo, {capture:true, passive:true}));
+  window.addEventListener("popstate",()=>{ armato=false;
     const ovs=document.querySelectorAll(".ov");
     if(ovs.length){ const o=ovs[ovs.length-1], b=o.querySelector("[data-back]"); b ? b.click() : o.remove(); return arma(); }
     const ext = ME && ME.ruolo==="ext";
