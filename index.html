@@ -459,7 +459,7 @@ details.hd .bd{padding:0 14px 6px}
     </div>
   </div>
 </header>
-<div class="evbar" id="evbar" hidden><div class="wrap"><button class="back tipr" id="evBack" onclick="goBack()" aria-label="Indietro" data-tip="Indietro">‹</button><span class="tt" id="evTitle" onclick="vaiEvento()" style="cursor:pointer" data-tip="Torna alla pagina dell'evento"></span><span class="st tipd" id="evStat" data-tip="Stato del collegamento"></span></div></div>
+<div class="evbar" id="evbar" hidden><div class="wrap"><button class="back tipr" id="evBack" onclick="indietroUI()" aria-label="Indietro" data-tip="Indietro">‹</button><span class="tt" id="evTitle" onclick="vaiEvento()" style="cursor:pointer" data-tip="Torna alla pagina dell'evento"></span><span class="st tipd" id="evStat" data-tip="Stato del collegamento"></span></div></div>
 <main id="main"></main>
 <div id="bar"></div>
 <div id="print"></div>
@@ -734,7 +734,7 @@ const STAMPA = {
    Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
-const VERSIONE = "1.12";
+const VERSIONE = "1.13";
 const REVISIONE = "06/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
@@ -813,6 +813,8 @@ function go(v, p, replace){ if(CUR && !replace) NAV.push(CUR); CUR = Object.assi
 function vaiHome(){ if(ME && ME.ruolo==="ext") return; NAV=[]; go("eventi",{},true); }
 function vaiEvento(){ if(!CUR || !CUR.ev || (ME && ME.ruolo==="ext")) return; NAV=[{v:"eventi"}]; go("evento",{ev:CUR.ev},true); }
 function goBack(){ CUR = NAV.pop() || {v:"eventi"}; render(); }
+/* freccia ‹ dell'app: passa dalla cronologia del telefono, così tasto del telefono e freccia restano allineati */
+function indietroUI(){ goBack(); }
 function evById(id){ return DB.eventi.find(e=>e.id===id); }
 function docById(id){ return DB.docs.find(d=>d.id===id); }
 function docsOf(ev, mod){ return DB.docs.filter(d=>d.ev===ev && (!mod || d.mod===mod) && !d.del).sort((a,b)=>a.num-b.num); }
@@ -823,6 +825,7 @@ function statoRete(){
   el.innerHTML = '<span class="dot" style="background:'+c+'"></span>'+t;
 }
 function render(){
+  allineaStoria();
   const v = CUR.v, main = $("#main"); $("#bar").innerHTML = "";
   const ev = CUR.ev ? evById(CUR.ev) : null;
   const ext = ME && ME.ruolo==="ext";
@@ -2065,24 +2068,45 @@ document.addEventListener("input", e=>{ const el=e.target;
   const v=el.value.toUpperCase(); if(v===el.value) return;
   const a=el.selectionStart, b=el.selectionEnd; el.value=v; try{ el.setSelectionRange(a,b); }catch(x){} }, true);
 /* ---------- TASTO INDIETRO DEL TELEFONO ----------
-   chiude prima il pannello aperto, poi torna alla schermata precedente;
-   dalla Home esce solo premendo due volte */
-(()=>{ let uscita=0, armato=false;
-  const arma=()=>{ try{ history.pushState({sgo:1},""); armato=true; }catch(e){} };
-  /* Chrome e Samsung Internet saltano le voci create prima che l'utente tocchi la pagina:
-     per questo la voce di riserva si crea al primo tocco, non all'apertura (altrimenti "indietro" tornava alla Suite) */
-  if(navigator.userActivation && navigator.userActivation.hasBeenActive) arma();
-  const primo=()=>{ if(!armato) arma(); };
-  ["pointerdown","touchstart","keydown"].forEach(t=>document.addEventListener(t, primo, {capture:true, passive:true}));
-  window.addEventListener("popstate",()=>{ armato=false;
-    const ovs=document.querySelectorAll(".ov");
-    if(ovs.length){ const o=ovs[ovs.length-1], b=o.querySelector("[data-back]"); b ? b.click() : o.remove(); return arma(); }
-    const ext = ME && ME.ruolo==="ext";
-    if(CUR && CUR.v!=="eventi" && !ext && ME){ goBack(); return arma(); }
-    if(Date.now()-uscita < 2500) return history.back();
-    uscita=Date.now(); toast("Premi ancora ‹ indietro per uscire dall'app"); arma();
-  });
-})();
+   Una voce di cronologia per ogni schermata e per ogni pannello aperti CON UN TOCCO.
+   Chrome e Samsung Internet saltano le voci create senza tocco (o subito dopo un "indietro"):
+   per questo non si ricrea mai una voce dentro "indietro", e si crea solo se c'è un tocco recente.
+   Dalla Home di SGO il tasto indietro torna alla pagina da cui si è arrivati (es. la Suite). */
+const STORIA = { voci:[{d:0}], idx:0, salta:0, nov:0 };
+try{ history.replaceState({sgo:1, i:0, d:0}, ""); }catch(e){}
+Object.defineProperty(STORIA, "prof", {get(){ return STORIA.voci[STORIA.idx].d; }});
+function toccoRecente(){ const u = navigator.userActivation; return !u || u.isActive; }
+function vocePush(v){
+  const top = STORIA.voci[STORIA.idx];
+  // se in cima c'è la voce di un pannello appena chiuso, la riuso (niente voci "morte")
+  if(top.ov && !(top.el && top.el.isConnected)){ if(top.el) top.el._h=0; STORIA.voci[STORIA.idx]=v; history.replaceState(Object.assign({sgo:1,i:STORIA.idx},v),""); return true; }
+  if(!toccoRecente()) return false;
+  STORIA.voci.length = STORIA.idx+1; STORIA.voci.push(v); STORIA.idx++;
+  try{ history.pushState(Object.assign({sgo:1,i:STORIA.idx},{d:v.d,ov:v.ov}),""); }catch(e){ STORIA.voci.pop(); STORIA.idx--; return false; }
+  return true;
+}
+function allineaStoria(){
+  const voglio = (ME && ME.ruolo==="ext") ? 0 : NAV.length, ora = STORIA.voci[STORIA.idx].d;
+  if(voglio > ora) vocePush({d:voglio});
+  else if(voglio < ora){ let j = STORIA.idx; while(j>0 && STORIA.voci[j].d > voglio) j--;
+    if(j < STORIA.idx){ STORIA.salta++; const n = j - STORIA.idx; STORIA.idx = j; history.go(n); } }
+}
+/* pannelli (.ov): voce all'apertura; se si chiudono con ✕ o con un pulsante, si toglie la voce */
+new MutationObserver(ms=>ms.forEach(m=>{
+  m.addedNodes.forEach(n=>{ if(n.nodeType===1 && n.classList.contains("ov")){ const id=++STORIA.nov;
+    if(vocePush({d:STORIA.voci[STORIA.idx].d, ov:id, el:n})) n._h=id; } });
+  m.removedNodes.forEach(n=>{ if(n.nodeType===1 && n._h && !n._daPop){ const top=STORIA.voci[STORIA.idx];
+    if(top.ov===n._h){ n._h=0; STORIA.salta++; STORIA.idx--; history.back(); } } });
+})).observe(document.body, {childList:true});
+window.addEventListener("popstate", e=>{
+  const st = e.state || {}, nuovo = typeof st.i==="number" ? Math.min(st.i, STORIA.voci.length-1) : 0;
+  if(STORIA.salta>0){ STORIA.salta--; STORIA.idx = nuovo; return; }
+  STORIA.idx = nuovo; const v = STORIA.voci[nuovo];
+  // chiude i pannelli che stanno "sopra" questa voce (il disegno salva con FATTO)
+  [...document.querySelectorAll(".ov")].reverse().forEach(o=>{ if(v.ov && o._h===v.ov) return;
+    o._daPop=1; o._h=0; const b=o.querySelector("[data-back]"); b ? b.click() : o.remove(); });
+  if(ME && ME.ruolo!=="ext" && NAV.length > v.d){ while(NAV.length > v.d){ CUR = NAV.pop(); } render(); }
+});
 /* didascalie: solo con il mouse (sul telefono restavano appiccicate allo schermo) */
 document.addEventListener("pointermove", e=>{ if(e.pointerType==="mouse") document.body.classList.add("mouse"); }, {passive:true});
 document.addEventListener("pointerdown", e=>{ if(e.pointerType!=="mouse") document.body.classList.remove("mouse"); }, {passive:true});
