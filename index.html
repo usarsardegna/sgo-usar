@@ -345,6 +345,26 @@ details.hd .bd{padding:0 14px 6px}
 .sheet p{color:var(--muted);font-size:14px;line-height:1.45;margin:0 0 12px}
 .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:8px}
 .opt .e{font-size:24px;width:32px;text-align:center}
+.box.info{background:rgba(42,171,238,.10);border:1px solid #2AABEE;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.box.info b:first-child{display:block;color:#8fd3f7;margin-bottom:2px}
+.tag.dup{display:inline-block;background:#3a2a5c;color:#d9ccff;border:1px solid #9b8cff;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px;vertical-align:middle;white-space:nowrap}
+.optgrp{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+.opt{border-left-width:6px}
+.o-canale{border-color:#2AABEE;background:rgba(42,171,238,.16)}
+.o-tg{border-color:#5fb8e8;background:rgba(95,184,232,.08)}
+.o-wa{border-color:#25D366;background:rgba(37,211,102,.10)}
+.o-link{border-color:#9b8cff;background:rgba(155,140,255,.10)}
+.o-pdf{border-color:#e5484d;background:rgba(229,72,77,.10)}
+.cnstato{display:flex;gap:14px;align-items:center;border-radius:14px;padding:16px;background:var(--panel2);border:1px solid var(--line)}
+.cnstato b{display:block;font-size:17px}.cnstato span{font-size:13.5px;color:var(--muted)}
+.cnstato .ico{font-size:30px;color:inherit}
+.cnstato.ok{border-color:#22a35a;background:rgba(34,163,90,.15)}
+.cnstato.ko{border-color:#e5484d;background:rgba(229,72,77,.14)}
+.cnstato.coda{border-color:var(--amber);background:rgba(242,169,0,.12)}
+.spin{width:28px;height:28px;border-radius:50%;border:4px solid var(--line);border-top-color:#2AABEE;animation:gira 1s linear infinite;flex:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+.invtag{display:inline-block;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(42,171,238,.15);color:#8fd3f7;border:1px solid #2AABEE;margin:-4px 0 10px}
+.invtag.coda{background:rgba(242,169,0,.12);color:var(--amber);border-color:var(--amber)}
 .opt b{display:block;font-size:15px}.opt span{font-size:12.5px;color:var(--muted)}
 .conv{background:#0d1117;border-radius:12px;padding:10px 12px;margin-top:10px}
 .conv div{font-size:10.5px;color:var(--amber);font-weight:800;margin-top:6px}
@@ -734,7 +754,7 @@ const STAMPA = {
    Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
-const VERSIONE = "1.13";
+const VERSIONE = "1.14";
 const REVISIONE = "06/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
@@ -1108,8 +1128,10 @@ function vModulo(main, ev){
     <h1 class="pg"><span style="color:${c}">SGO ${mod}</span> · ${esc(m.s)}</h1>
     <p class="sub">${esc(m.desc || (m.k==="reg"?"Un foglio per periodo operativo: le righe si aggiungono senza limiti, il PDF crea le pagine da solo.":"Un foglio per periodo operativo o per funzione."))}</p>
     <button class="btn blk" style="margin-bottom:10px" onclick="leggiDaFoto('${ev.id}','${mod}')">📷 LEGGI DA FOTO / SCANSIONE (modulo scritto a mano)</button>
+    ${(()=>{ const nd=DB.docs.filter(x=>x.ev===ev.id && x.mod===mod && x.del).length, dup=ds.filter(copiaMaiToccata).length;
+      return (ds.length||nd)?`<div class="row" style="margin-bottom:10px">${ds.length?`<button class="btn sm" onclick="eliminaFogli('${ev.id}','${mod}')">🗑️ Elimina fogli${dup?` <span class="tag" style="background:var(--amber);color:#111">${dup} doppion${dup>1?"i":"e"}</span>`:""}</button>`:""}${nd?`<button class="btn sm" onclick="fogliEliminati('${ev.id}','${mod}')">♻️ Fogli eliminati (${nd})</button>`:""}</div>`:""; })()}
     ${ds.map(d=>`<button class="li" style="--c:${c}" onclick="go('doc',{ev:'${ev.id}',doc:'${d.id}'})"><span class="ic">${d.num}</span>
-      <span class="tx"><b>${d.bozza?"⚠️ ":""}${esc(titoloDoc(d))}</b><span>${d.bozza?"<b style='color:var(--amber)'>BOZZA DA VERIFICARE</b> · ":""}agg. ${fDT(d.upd)} · ${esc(d.by||"")}${d.ext?` <span class="tag ext">DA ${esc(d.ext.da)}</span>`:""}</span></span><span class="ar">›</span></button>`).join("")}
+      <span class="tx"><b>${d.bozza?"⚠️ ":""}${esc(titoloDoc(d))}</b><span>${etichettaCopia(d)} ${d.bozza?"<b style='color:var(--amber)'>BOZZA DA VERIFICARE</b> · ":""}agg. ${fDT(d.upd)} · ${esc(d.by||"")}${d.ext?` <span class="tag ext">DA ${esc(d.ext.da)}</span>`:""}</span></span><span class="ar">›</span></button>`).join("")}
     ${footer()}</div>`;
   $("#bar").innerHTML = `<button class="fab" onclick="nuovoFoglio('${ev.id}','${mod}')">＋ NUOVO FOGLIO</button>`;
 }
@@ -1124,12 +1146,43 @@ function titoloDoc(d){
   if(m.k==="check") return "Foglio "+d.num+" · "+Object.values(d.ck).filter(x=>x.on).length+" spunte";
   return m.s+" n° "+d.num;
 }
+function duplica(id){
+  const d = docById(id), m = M(d.mod), n = docsOf(d.ev, d.mod).reduce((x,y)=>Math.max(x,y.num),0)+1;
+  const cosa = m.k==="form" ? "testata e tutti i campi" : "solo la testata (righe e spunte ripartono vuote)";
+  const o = sheet(`<h2>⧉ Duplica: a cosa serve</h2>
+    <div class="box info"><b>ⓘ Non serve per salvare</b>Il foglio si salva già da solo mentre scrivi. Se vuoi solo continuare a compilare, <b>non premere DUPLICA</b>.</div>
+    <p style="margin-top:10px"><b>DUPLICA crea un foglio NUOVO</b> (foglio ${n}) copiando ${cosa}. Serve quando hai un caso simile da registrare a parte:</p>
+    <p>• un <b>altro sito</b> (es. triage del sito A-2 dopo l'A-1)<br>• un'<b>altra vittima</b> o un altro disperso<br>• un <b>nuovo periodo operativo</b> (turno successivo)</p>
+    <button class="btn pri blk" style="margin-top:10px" id="dpSi">⧉ SÌ, CREA IL FOGLIO ${n}</button>
+    <button class="btn blk" style="margin-top:8px" onclick="closeSheets()">NO, CONTINUO SU QUESTO</button>`);
+  o.querySelector("#dpSi").onclick = ()=>{ closeSheets(); nuovoFoglio(d.ev, d.mod, d); toast("⧉ Creato il foglio "+n); };
+}
+/* fogli eliminati: restano nell'archivio e si possono ripristinare */
+function etichettaCopia(d){ return d.dupDa ? `<span class="tag dup">⧉ COPIA del foglio ${d.dupDa}</span>` : ""; }
+function copiaMaiToccata(d){ return (d.hist||[]).length<=1 && /^Duplicato/.test(((d.hist||[])[0]||{}).w||""); }
+function eliminaFogli(evId, mod){
+  const ds = docsOf(evId, mod);
+  const o = sheet(`<h2>🗑️ Elimina fogli</h2>
+    <p>Spunta i fogli creati per sbaglio (per esempio i <b>doppioni di DUPLICA</b>). Spariscono per tutta la squadra ma <b>restano nell'archivio</b>: si possono ripristinare.</p>
+    <div style="max-height:46vh;overflow:auto">${ds.map(x=>`<label class="ck" style="cursor:pointer"><input type="checkbox" value="${x.id}" ${copiaMaiToccata(x)?"checked":""} style="width:24px;height:24px;margin:3px 8px 0 0"><span class="lt"><b>${esc(titoloDoc(x))} ${etichettaCopia(x)}</b><span class="who" style="color:var(--muted)">agg. ${fDT(x.upd)} · ${esc(x.by||"")}${copiaMaiToccata(x)?' · <b style="color:var(--amber)">copia mai modificata</b>':""}</span></span></label>`).join("")}</div>
+    <button class="btn pri blk" style="margin-top:10px" id="efOk">🗑️ ELIMINA SELEZIONATI</button>`);
+  o.querySelector("#efOk").onclick = ()=>{ const ids=[...o.querySelectorAll("input:checked")].map(c=>c.value); if(!ids.length) return toast("Nessun foglio spuntato");
+    ask("Eliminare "+ids.length+(ids.length>1?" fogli":" foglio")+"? Spariscono per tutta la squadra; si recuperano da «Fogli eliminati».", ()=>{
+      ids.forEach(i=>{ const x=docById(i); x.del=1; x.delAt=now(); touch(x,"Foglio eliminato"); });
+      closeSheets(); render(); invia(); toast("🗑️ Eliminati "+ids.length); }); };
+}
+function fogliEliminati(evId, mod){
+  const ds = DB.docs.filter(x=>x.ev===evId && x.mod===mod && x.del).sort((a,b)=>(b.delAt||0)-(a.delAt||0));
+  const o = sheet(`<h2>♻️ Fogli eliminati</h2><p>Tocca RIPRISTINA per rimettere un foglio al suo posto.</p>
+    ${ds.map(x=>`<div class="li" style="cursor:default"><span class="tx"><b>${esc(titoloDoc(x))} ${etichettaCopia(x)}</b><span>eliminato ${fDT(x.delAt)} · ${esc(((x.hist||[]).filter(h=>h.w==="Foglio eliminato").pop()||{}).by||"")}</span></span><button class="btn sm" data-rip="${x.id}">♻️ RIPRISTINA</button></div>`).join("")}`);
+  o.querySelectorAll("[data-rip]").forEach(b=>b.onclick=()=>{ const x=docById(b.dataset.rip); x.del=0; x.delAt=now(); touch(x,"Foglio ripristinato"); invia(); b.closest(".li").remove(); render(); toast("♻️ Foglio ripristinato"); });
+}
 function nuovoFoglio(evId, mod, from){
   const ev = evById(evId), ds = docsOf(evId, mod);
   const num = ds.reduce((m,d)=>Math.max(m,d.num),0)+1;
   const head = {evento:ev.nome, area:ev.area, settore:ev.settore, sito:"", squadra:ev.squadra, compilatore:sigla(), asr:"", triage:"", inizio:ev.inizio, fine:ev.fine};
   const d = {id:uid("D-"), ev:evId, mod, num, head, f:{}, ck:{}, rows:[], ver:1, upd:now(), by:sigla(), hist:[{at:now(),by:sigla(),w:"Creato foglio "+num}]};
-  if(from){ d.head = Object.assign({}, from.head, {compilatore:sigla()}); if(M(mod).k==="form") d.f = JSON.parse(JSON.stringify(from.f)); d.hist[0].w="Duplicato dal foglio "+from.num; }
+  if(from){ d.head = Object.assign({}, from.head, {compilatore:sigla()}); if(M(mod).k==="form") d.f = JSON.parse(JSON.stringify(from.f)); d.hist[0].w="Duplicato dal foglio "+from.num; d.dupDa = from.num; }
   DB.docs.push(d); saveDB(); go("doc",{ev:evId, doc:d.id}, CUR && CUR.v==="doc");
 }
 
@@ -1144,6 +1197,7 @@ function touch(d, what){
 }
 function vDoc(main, ev){
   const d = docById(CUR.doc); if(!d) return goBack();
+  if(d.del){ toast("Questo foglio è stato eliminato"); return goBack(); }
   const m = M(d.mod), c = col(d.mod); CURMOD = d.mod; aggiornaDatalist();
   CURDUBBI = new Set(d.bozza ? (d.bozza.dubbi||[]) : []);
   let body = "";
@@ -1152,8 +1206,9 @@ function vDoc(main, ev){
   if(m.k==="form")  body = docForm(d,m,c);
   main.innerHTML = `<div class="wrap" style="--c:${c}"><div class="docw">
     <div class="mtstrip" data-strip="${d.ev}" onclick="vaiMeteo('${d.ev}')" data-tip="Tocca per il meteo completo">${striscia(ev)}</div>
-    <h1 class="pg"><span style="color:${c}">SGO ${d.mod}</span> · ${esc(m.s)} <span style="color:var(--muted);font-size:15px">· foglio ${d.num}</span></h1>
+    <h1 class="pg"><span style="color:${c}">SGO ${d.mod}</span> · ${esc(m.s)} <span style="color:var(--muted);font-size:15px">· foglio ${d.num}</span> ${etichettaCopia(d)}</h1>
     <p class="sub">${d.ext?`<span class="tag ext">RICEVUTO DA ${esc(d.ext.da)}</span> `:""}Ultima modifica ${fDT(d.upd)} · ${esc(d.by)} · salvataggio automatico ✓</p>
+    ${CODA.includes(d.id)?`<p class="invtag coda">⏳ Invio al canale in attesa di rete</p>`:(()=>{ const h=ultimoInvioCanale(d); return h?`<p class="invtag">📢 Inviato al canale · ${fDT(h.at)} · ${esc(h.by)}</p>`:""; })()}
     ${d.bozza ? bannerBozza(d) : (ME.ruolo!=="ext" ? `<button class="btn sm" style="margin-bottom:10px" data-tip="Leggi un modulo scritto a mano e aggiungilo qui" onclick="leggiDaFoto('${d.ev}','${d.mod}','${d.id}')">📷 Da foto / scansione</button>` : "")}
     ${testata(d,m)}${body}
     <button class="btn sm" style="margin-top:6px" onclick="storico('${d.id}')" data-tip="Ogni modifica con nome e ora">🕓 Chi ha scritto cosa (${d.hist.length})</button>
@@ -1161,7 +1216,7 @@ function vDoc(main, ev){
   $("#bar").innerHTML = `<div class="actbar"><div class="wrap">
     <button onclick="condividi('${d.id}')" class="pri" data-tip="${ME.ruolo==="ext"?"Avvisa la squadra che hai finito":"Canale Telegram, Telegram, WhatsApp o link"}"><b>${ME.ruolo==="ext"?"✅":"📤"}</b>${ME.ruolo==="ext"?"HO FINITO":"INVIA"}</button>
     <button onclick="stampa(['${d.id}'])" data-tip="PDF del modulo ufficiale"><b>🖨️</b>PDF</button>
-    ${ME.ruolo==="ext"?"":`<button onclick="nuovoFoglio('${d.ev}','${d.mod}',docById('${d.id}'))" data-tip="Nuovo foglio con gli stessi dati"><b>⧉</b>DUPLICA</button>
+    ${ME.ruolo==="ext"?"":`<button onclick="duplica('${d.id}')" data-tip="Crea un NUOVO foglio partendo da questo"><b>⧉</b>DUPLICA</button>
     <button onclick="go('modulo',{ev:'${d.ev}',mod:'${d.mod}'})" data-tip="Tutti i fogli di questo modulo"><b>🗂️</b>FOGLI</button>`}</div></div>`;
   if(d.bozza) $("#bar").innerHTML = `<div class="actbar"><div class="wrap"><button onclick="scartaBozza('${d.id}')"><b>🗑️</b>SCARTA</button><button class="pri" style="flex:2;background:var(--green);border-color:var(--green)" onclick="confermaBozza('${d.id}')"><b>✅</b>CONFERMA E INSERISCI</button></div></div>`;
   if(m.k==="reg") $("#bar").insertAdjacentHTML("beforeend", `<button class="fab" onclick="riga('${d.id}')" data-tip="Nuova riga con numero, data e ora automatici">＋ RIGA</button>`);
@@ -1660,11 +1715,14 @@ function condividi(id){
   const d = docById(id), m = M(d.mod), foto = (m.f||[]).some(f=>(f[2]==="foto"||f[2]==="sk") && d.f[f[0]] && d.f[f[0]].length);
   sheet(`<h2>📤 Invia "${esc(titoloDoc(d))}"</h2>
     <p>Chi riceve il link apre il modulo <b>già compilato</b>, può aggiungere o correggere e te lo <b>rimanda</b> con lo stesso sistema. Non serve installare niente.</p>
-    <button class="opt" onclick="inviaCanale('${id}')"><span class="e">📢</span><span><b>Canale Telegram SGO</b><span>PDF + link nel canale dell'evento: lo vedono tutti (PCU, UCL, squadre)</span></span></button>
-    <button class="opt" onclick="inviaVia('${id}','tg')"><span class="e">✈️</span><span><b>Telegram a una persona</b><span>Scegli il contatto o il gruppo</span></span></button>
-    <button class="opt" onclick="inviaVia('${id}','wa')"><span class="e">💬</span><span><b>WhatsApp</b><span>Per terzi che non hanno Telegram</span></span></button>
-    <button class="opt" onclick="inviaVia('${id}','copia')"><span class="e">🔗</span><span><b>Copia link</b><span>Da incollare dove vuoi (SMS, e-mail…)</span></span></button>
-    <button class="opt" onclick="closeSheets();stampa(['${id}'])"><span class="e">🖨️</span><span><b>PDF ufficiale</b><span>Stampa o salva il modulo nel formato SGO</span></span></button>
+    <p class="optgrp">Per la squadra e l'archivio</p>
+    <button class="opt o-canale" onclick="inviaCanale('${id}')"><span class="e">📢</span><span><b>Canale Telegram SGO</b><span>Il bot pubblica il PDF ufficiale nel canale e lo salva su Drive. Usa questo per l'archivio.</span></span></button>
+    <p class="optgrp">A una persona (PCU, UCL, altri enti)</p>
+    <button class="opt o-tg" onclick="inviaVia('${id}','tg')"><span class="e">✈️</span><span><b>Telegram a una persona</b><span>Manda il link "apri, compila e rimanda" a un contatto o gruppo</span></span></button>
+    <button class="opt o-wa" onclick="inviaVia('${id}','wa')"><span class="e">💬</span><span><b>WhatsApp</b><span>Lo stesso link, per chi non ha Telegram</span></span></button>
+    <button class="opt o-link" onclick="inviaVia('${id}','copia')"><span class="e">🔗</span><span><b>Copia link</b><span>Da incollare dove vuoi (SMS, e-mail…)</span></span></button>
+    <p class="optgrp">Carta</p>
+    <button class="opt o-pdf" onclick="closeSheets();stampa(['${id}'])"><span class="e">🖨️</span><span><b>PDF ufficiale</b><span>Stampa o salva il modulo nel formato SGO</span></span></button>
     ${foto?'<p style="font-size:12px;margin-top:6px">📷 Foto e schizzi non viaggiano nel link (troppo pesanti): vanno nel PDF e nel canale.</p>':""}`);
 }
 async function linkCondivisione(id){
@@ -1692,11 +1750,52 @@ function inviaCanale(id){
     3️⃣ quando un terzo (PCU, UCL, altra squadra) lo rimanda aggiornato, il canale avvisa: <i>"📥 PCU ha aggiornato SGO 15 – sito A-1"</i></p>
     <div class="conv" style="font-family:system-ui"><div>ANTEPRIMA MESSAGGIO NEL CANALE</div><code style="white-space:pre-wrap;color:#e8eaed;font-weight:600;font-size:13.5px">${esc(testoBreve(d))}\n📎 SGO_${d.mod}_${esc((d.f.E1||"F"+d.num))}.pdf\n🔗 Apri e compila</code></div>
     <button class="btn blk" style="margin-top:12px" onclick="closeSheets()">OK</button>`); return; }
-  closeSheets(); toast("📢 Preparo il PDF e lo invio al canale…");
-  invia().then(()=>api("inviaCanale",{docId:d.id, html:paginaPDF([d.id]), testo:testoBreve(d)}))
-    .then(r=>{ if(r.ok){ d.inv=(d.inv||[]).concat({at:now(),via:"canale",by:sigla()}); touch(d,"Inviato al canale Telegram"); toast("📢 Inviato al canale"); } else toast("Errore: "+r.errore); })
-    .catch(()=>toast("Nessuna rete: riprova quando c'è segnale"));
+  closeSheets(); return mandaAlCanale(id, true);
 }
+/* --- invio al canale: aspetta il salvataggio, il modulo viaggia con la richiesta, esito ben visibile, coda se non c'è rete --- */
+let CODA = store.get("sgo.coda") || [];
+const pausa = ms => new Promise(r=>setTimeout(r,ms));
+const oraHM = t => { const x=new Date(t); return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0'); };
+function ultimoInvioCanale(d){ const h=(d.hist||[]).filter(x=>x.w==="Inviato al canale Telegram").pop(); return h||null; }
+async function mandaAlCanale(id, conPannello){
+  const d = docById(id); if(!d) return;
+  let o = null;
+  if(conPannello){ o = sheet(`<h2>📢 Canale Telegram SGO</h2><div id="cnSt" class="cnstato"><span class="spin"></span><div><b>Invio in corso…</b><span>Salvo il modulo, preparo il PDF ufficiale e lo pubblico nel canale. Può servire qualche secondo.</span></div></div><div id="cnBt"></div>`); }
+  const esito = (tipo, titolo, testo, riprova) => { if(!o || !o.isConnected) return toast((tipo==="ok"?"📢 ":"⚠️ ")+titolo);
+    o.querySelector("#cnSt").className = "cnstato "+tipo;
+    o.querySelector("#cnSt").innerHTML = `<span class="ico">${tipo==="ok"?"✅":tipo==="coda"?"⏳":"❌"}</span><div><b>${titolo}</b><span>${testo}</span></div>`;
+    o.querySelector("#cnBt").innerHTML = (riprova?`<button class="btn pri blk" style="margin-top:10px" id="cnRi">🔄 RIPROVA</button>`:"")+`<button class="btn blk" style="margin-top:8px" onclick="closeSheets()">OK</button>`;
+    const r=o.querySelector("#cnRi"); if(r) r.onclick=()=>{ o.remove(); mandaAlCanale(id,true); }; };
+  if(!navigator.onLine){ accoda(id); return esito("coda","Nessuna rete: invio in attesa","Il modulo è salvato nel telefono. Appena torna il segnale l'invio al canale parte da solo.", false); }
+  try{
+    for(let i=0; i<40 && pushing; i++) await pausa(250);          // se la sincronizzazione è già in corso, la aspetto
+    await invia();
+    const r = await api("inviaCanale",{docId:d.id, doc:d, html:paginaPDF([d.id]), testo:testoBreve(d)});
+    if(r.ok){ CODA = CODA.filter(x=>x!==id); store.set("sgo.coda",CODA);
+      d.inv=(d.inv||[]).concat({at:now(),via:"canale",by:sigla()}); touch(d,"Inviato al canale Telegram"); invia();
+      if(CUR && CUR.v==="doc" && CUR.doc===id) render();
+      return esito("ok","Inviato al canale alle "+oraHM(now()), r.avviso ? "⚠️ "+esc(r.avviso) : "Il PDF ufficiale è nel canale Telegram SGO con il link per aprirlo.", false); }
+    return esito("ko","Non inviato", esc(spiegaErrore(r.errore)), true);
+  }catch(e){
+    if(!navigator.onLine){ accoda(id); return esito("coda","Nessuna rete: invio in attesa","Appena torna il segnale l'invio al canale parte da solo.", false); }
+    return esito("ko","Non inviato","Il server non ha risposto in tempo (rete debole o PDF con tante foto). Riprova tra poco.", true);
+  }
+}
+function spiegaErrore(e){ e=String(e||"");
+  if(/scadut/i.test(e)) return "Accesso scaduto: rientra con il PIN e riprova.";
+  if(/troppo grande/i.test(e)) return "Il modulo ha troppe foto: togline qualcuna e riprova.";
+  if(/Telegram/i.test(e)) return "Telegram ha rifiutato l'invio ("+e.replace(/^Telegram:\s*/,"")+"). Avvisa il referente.";
+  return e || "Errore sconosciuto: riprova.";
+}
+function accoda(id){ if(!CODA.includes(id)) CODA.push(id); store.set("sgo.coda",CODA); render(); }
+let codaInCorso = false;
+async function svuotaCoda(){
+  if(DEMO || codaInCorso || !CODA.length || !navigator.onLine || !TOKEN) return; codaInCorso = true;
+  try{ for(const id of CODA.slice()){ if(!docById(id)){ CODA=CODA.filter(x=>x!==id); continue; } await mandaAlCanale(id, false); } }
+  finally{ store.set("sgo.coda",CODA); codaInCorso = false; }
+}
+window.addEventListener("online", ()=>setTimeout(svuotaCoda, 1500));
+setInterval(svuotaCoda, 30000);
 /* =====================================================================
    COLLEGAMENTO AL MOTORE (Apps Script) e SINCRONIZZAZIONE
    ===================================================================== */
@@ -1836,6 +1935,7 @@ function unisci(d, inc, da){ /* da=null: sincronizzazione silenziosa. I campi si
   const seen = new Set(d.hist.map(h=>h.at+h.by+h.w)); inc.hist.forEach(h=>{ if(!seen.has(h.at+h.by+h.w)) d.hist.push(h); });
   d.hist.sort((a,b)=>a.at-b.at); if(da) d.hist.push({at:now(), by:sigla(), w:"Unito aggiornamento da "+da});
   if(inc.ext && !d.ext) d.ext = inc.ext;
+  if((inc.delAt||0) > (d.delAt||0)){ d.del = inc.del||0; d.delAt = inc.delAt; }   // foglio eliminato / ripristinato da un collega
   d.upd = Math.max(d.upd, inc.upd); d.ver = Math.max(d.ver||1, inc.ver||1)+1;
 }
 function stampaInbox(){
@@ -2126,7 +2226,7 @@ window.addEventListener("hashchange", ()=>{ leggiLinkOspite() || leggiHash(); })
   if(leggiLinkOspite()) return;
   if(await leggiHash()) return;
   if(ME && ME.ruolo==="ext" && LINK && docById(LINK.doc)){ const d=docById(LINK.doc); CUR={v:"doc",ev:d.ev,doc:d.id}; return render(); }
-  aggiornaDatalist(); CUR={v:"eventi"}; render(); pullEventi(); invia(); aggiornaNomi();
+  aggiornaDatalist(); CUR={v:"eventi"}; render(); pullEventi(); invia().then(svuotaCoda); aggiornaNomi();
 })();
 </script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
