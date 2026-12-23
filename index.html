@@ -348,6 +348,38 @@ details.hd .bd{padding:0 14px 6px}
 .box.info{background:rgba(42,171,238,.10);border:1px solid #2AABEE;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
 .box.info b:first-child{display:block;color:#8fd3f7;margin-bottom:2px}
 .tag.dup{display:inline-block;background:#3a2a5c;color:#d9ccff;border:1px solid #9b8cff;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px;vertical-align:middle;white-space:nowrap}
+/* ===== AVVISO TEAM IN PARTENZA ===== */
+.avv{position:relative;margin:12px 0;border:2px solid #e5484d;border-left-width:8px;border-radius:16px;padding:14px 16px 12px;background:linear-gradient(0deg,rgba(229,72,77,.10),rgba(229,72,77,.10)),var(--panel);animation:avvIn .35s ease-out}
+.avv.pronti{border-color:#22a35a;background:linear-gradient(0deg,rgba(34,163,90,.14),rgba(34,163,90,.14)),var(--panel)}
+.avv.pronti .avs{padding-right:40px}
+.avv.via{opacity:0;transform:translateY(-6px);transition:.5s}
+@keyframes avvIn{from{opacity:0;transform:translateY(-6px)}}
+.avt{font-weight:900;font-size:17px;letter-spacing:.02em;padding-right:44px;line-height:1.25}
+.avs{margin:6px 0 10px;font-size:14px;color:var(--text)}
+.avid{display:inline-block;background:#2a3442;border:1px solid var(--line);border-radius:8px;padding:1px 8px;font-weight:800}
+.avx{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:17px;font-weight:800}
+.avrows{display:grid;gap:8px}
+.avr{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.avr.dafare{border-color:#e5484d}
+.avr.fatto{border-color:#22a35a;opacity:.85}
+.avn{flex:none;width:34px;height:34px;border-radius:50%;background:#e5484d;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.avr.fatto .avn{background:#22a35a}
+.avl{flex:1;min-width:0;font-size:15px;line-height:1.3}.avl small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.avr .btn{flex:none;white-space:nowrap}
+.avf{margin:10px 0 0;font-size:12.5px;color:var(--muted)}.avf a{color:var(--amber)}
+.avcom{display:flex;flex-wrap:wrap;gap:8px}.avcom .btn{flex:1 1 140px}
+.separti{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:12px;background:var(--panel);border:1px dashed #e5484d;border-radius:14px;padding:12px 14px;color:var(--text);font-size:13.5px;line-height:1.35}
+.separti b{display:block;font-size:13px;letter-spacing:.06em;color:#ff8a8d}.separti small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.sp1{font-size:26px}.sp2{flex:1}.spi{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--amber);color:var(--amber);font-weight:900;font-style:italic;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center}
+@media (min-width:900px){ .avrows{grid-template-columns:1fr 1fr} .avt{font-size:19px} }
+@media (max-width:560px){ .avr{flex-wrap:wrap} .avr .avl{flex:1 1 calc(100% - 50px)} .avr .btn{width:100%;padding:11px} .avt{font-size:16px} }
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;color:var(--text)}
+.chip.on{background:#2AABEE;border-color:#2AABEE;color:#04131c}
+.chipnote{font-size:11.5px;color:var(--muted)}
+.gpsbig{margin-top:6px}
+.fld.evid{border:2px solid var(--amber);border-radius:12px;padding:10px;background:rgba(242,169,0,.07)}
+.evtag{font-size:11.5px;font-weight:900;letter-spacing:.04em;color:var(--amber);margin-bottom:4px}
 .optgrp{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
 .opt{border-left-width:6px}
 .o-canale{border-color:#2AABEE;background:rgba(42,171,238,.16)}
@@ -498,8 +530,8 @@ const AREE = {
   B:{nome:"AREA BLU",   sub:"Registri",            col:"#2f7fd8"},
   V:{nome:"AREA VERDE", sub:"Schede operative",    col:"#22a35a"}
 };
-const G_IDSITO = "Lettera del settore + numero del sito o sub-sito. Es. A-1 (settore A, sito 1) oppure B-2a (settore B, sub-sito 2a).";
-const G_GPS = "WGS84, preferibilmente gradi decimali (Lat ±dd.dddd° Lon ±ddd.dddd°). Usa 📍 per la posizione del telefono o 🌐 per convertire.";
+const G_IDSITO = "Codice standard del manuale: LETTERA DEL SETTORE + TRATTINO + NUMERO DEL SITO. Es. A-1 (settore A, sito 1), B-2, C-3a (sub-sito). Usa sempre lo stesso codice del Triage (SGO 14): così lo stesso sito non diventa due siti diversi.";
+const G_GPS = "WGS84 in gradi decimali, es. 39.22381, 9.12174. Premi 📍 USA LA MIA POSIZIONE stando sul sito, oppure 🌐 per convertire da gradi-minuti-secondi. Senza coordinate il sito non compare sulla mappa della dashboard.";
 const G_DATA = "Giorno in numero e mese con 3 lettere, es. 3 APR.";
 const G_ORA  = "Ora locale formato 24 ore, es. 16:23.";
 const G_COLL = "Inclinato, pancake, cumuli di macerie, ribaltamento, a sbalzo… Indica anche danni, direzione fessurazioni, elementi portanti danneggiati.";
@@ -627,7 +659,7 @@ const MODULI = {
 "12":{a:"V", k:"form", t:"SCHEDA MODULO/SQUADRA USAR · DEMOB", s:"Scheda squadra / Demob", h:"N",
   desc:"Da compilare e inviare prima della partenza e consegnare all'arrivo all'unità RDC. Sezione D alla smobilitazione.",
   f:[["§","A · Informazioni squadra/modulo"],
-     ["A0","A0. ID Squadra / Modulo","t",0,"Codice generico, es. SAR-01, SAR-02, anche per risorse di altri enti/organizzazioni."],
+     ["A0","A0. ID Squadra / Modulo","t",0,"IN REGIONE: una Scheda squadra per Comando → SAR-01 CA, SAR-01 NU, SAR-01 OR, SAR-01 SS. FUORI REGIONE: team unico → SAR-01. Per altri enti o regioni scrivi il loro codice (es. USAR-M LAZIO). Lo stesso ID va nella colonna Modulo della SGO 20."],
      ["A1","A1. Provenienza","t",0,"Comando/Direzione VF di provenienza, altri enti, località."],["A2","A2. Nome squadra / modulo","t"],
      ["A3","A3. Quantità personale n°","n"],["A4","A4. N° unità UU.CC. / K9","n"],
      ["A5","A5. Tipologia assetto","sel",["Heavy","Medium","Light","Altro"]],["A6","A6. Classificata INSARAG/IRNAP/NAP?","yn"],
@@ -754,7 +786,7 @@ const STAMPA = {
    Anteprima: dati salvati sul telefono (DEMO). Versione collegata:
    CONFIG.API_URL → Apps Script (Google Sheet + Drive + canale Telegram)
    ===================================================================== */
-const VERSIONE = "1.14";
+const VERSIONE = "1.15";
 const REVISIONE = "06/12/2026";
 const CONFIG = { API_URL:"https://script.google.com/macros/s/AKfycbwoUIy2s4m8tz-D2jUgDV2QwHzvT6LxuwqFGPw5bg_Q4BBM8aFXfKXKVIx1IIZrEePd/exec" };
 /* su GitHub Pages lavora collegata al motore; altrove (anteprima) resta dimostrativa */
@@ -822,6 +854,26 @@ const NOMI_DEMO = ["CORVINO ALESSIO|VE|CAGLIARI","ROSSI MARIO|CS|CAGLIARI","SERR
 let CURMOD = null, CURDUBBI = new Set(), VERIF = null;   // modulo in compilazione (per suggerimenti sui campi)
 const CAMPI_NOME = {"*":["cnome","Z1","C1","compilatore"], "06":["resp"], "11":["nome"]};
 const CAMPI_NOUP = ["imail","C4","email"];   // e-mail: niente maiuscolo
+/* ===== STANDARD COMUNE CON USAR-SITREP: ID squadra, codici sito, avviso team in partenza =====
+   Le tendine e i tasti scrivono solo lo stesso testo di sempre negli stessi campi: nessun cambio ai dati. */
+const ID_STD = ["SAR-01 CA","SAR-01 NU","SAR-01 OR","SAR-01 SS","SAR-01"];
+const COMANDI = {CA:"Cagliari", NU:"Nuoro", OR:"Oristano", SS:"Sassari"};
+const chiave = s => String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const unici = a => { const v=new Set(), o=[]; a.forEach(x=>{ const t=String(x||"").trim(); if(t && !v.has(chiave(t))){ v.add(chiave(t)); o.push(t.toUpperCase()); } }); return o; };
+/* il Comando viene dalla colonna COMANDO dell'elenco personale (non dalla SEDE di servizio) */
+function mioComando(){ const s=store.get("sgo.comando"); if(s) return s; const t=chiave(ME&&ME.com);
+  if(/CAGLIARI/.test(t)) return "CA"; if(/NUORO/.test(t)) return "NU"; if(/ORISTANO/.test(t)) return "OR"; if(/SASSARI/.test(t)) return "SS"; return ""; }
+function mioIdSquadra(){ const c=mioComando(); return ["CA","NU","OR","SS"].includes(c) ? "SAR-01 "+c : ""; }
+function teamEvento(ev){ return unici(docsOf(ev,"12").map(d=>d.f.A0)); }
+function sitiEvento(ev){ return unici(docsOf(ev,"14").map(d=>d.f.E1)); }
+function suggerimenti(k){
+  const ev = CUR && CUR.ev, m = CURMOD; if(!ev || !m || (ME && ME.ruolo==="ext" && m!=="20")) return null;
+  if(m==="12" && k==="A0") return unici([mioIdSquadra(), ...ID_STD]);
+  if(m==="20" && k==="mod") return unici([mioIdSquadra(), ...teamEvento(ev), ...ID_STD]);
+  if(m==="13" && k==="A1") return unici([...teamEvento(ev), ...ID_STD]);
+  if((m==="13" && k==="A0") || (["15","16"].includes(m) && k==="E1")) return sitiEvento(ev);
+  return null;
+}
 function isNome(k){ return (CAMPI_NOME["*"].includes(k) || (CAMPI_NOME[CURMOD]||[]).includes(k)); }
 function aggiornaDatalist(){ let dl=document.getElementById("dlNomi"); if(!dl){ dl=document.createElement("datalist"); dl.id="dlNomi"; document.body.appendChild(dl); }
   const L = NOMI.length?NOMI:(DEMO?NOMI_DEMO:[]); dl.innerHTML = L.map(x=>`<option value="${esc(x.n)}">${esc(x.q||"")}</option>`).join(""); }
@@ -894,7 +946,7 @@ async function lgPin(){
     LG.fase="nome"; render();
   }catch(e){ toast("Nessuna rete: riprova quando c'è segnale"); }
 }
-function lgNome(x){ ME={nome:x.n, qual:x.q||"", sede:x.s||"", ruolo:"usar"}; store.set("sgo.me",ME); LG={fase:"pin",filtro:""}; aggiornaDatalist(); go("eventi",{},true); pullEventi(); }
+function lgNome(x){ ME={nome:x.n, qual:x.q||"", sede:x.s||"", com:x.c||"", ruolo:"usar"}; store.set("sgo.me",ME); LG={fase:"pin",filtro:""}; aggiornaDatalist(); go("eventi",{},true); pullEventi(); }
 function lgAltro(){
   const o=sheet(`<h2>Personale aggregato</h2><p>Scrivi cognome e nome in STAMPATELLO.</p>
     <div class="fld"><label class="lb">Cognome e nome</label><input class="in up" id="laN" placeholder="es. ROSSI MARIO"></div>
@@ -1047,7 +1099,9 @@ function vEventi(main){
         <div class="dt">${[primo.luogo, primo.settore&&"Settore "+primo.settore, primo.squadra].filter(Boolean).map(esc).join(" · ")}<br>dal ${fDTL(primo.inizio)||"—"}</div>
         <div class="kp"><span><b>${cnt(primo.id)}</b>fogli</span><span><b>${cnt(primo.id,"07")}</b>vittime</span><span><b>${cnt(primo.id,"06")}</b>decisioni</span></div>
         <span class="go">APRI L'EVENTO ›</span></button>`
-      : `<div class="card" style="text-align:center;margin-top:14px"><div style="font-size:34px">📋</div><b>Nessun evento in corso</b><p class="sub" style="margin:4px 0 0">Crea l'evento all'inizio dell'intervento o dell'esercitazione: tutti i moduli si legano a lui.</p></div>`}
+      : `<div class="card" style="text-align:center;margin-top:14px"><div style="font-size:34px">📋</div><b>Nessun evento in corso</b><p class="sub" style="margin:4px 0 0">Crea l'evento all'inizio dell'intervento o dell'esercitazione: tutti i moduli si legano a lui.</p></div>
+        <button class="separti" onclick="infoPartenza()"><span class="sp1">🚒</span><span class="sp2"><b>SE SI PARTE</b>1) SGO 12 Scheda squadra · 2) SGO 20 Manifesto<small>ID squadra SAR-01 CA / NU / OR / SS · fuori regione SAR-01</small></span><span class="spi">i</span></button>`}
+    ${primo ? boxPartenza(primo) : ""}
     <div data-meteo="${primo?primo.id:""}">${cardMeteo(primo||null)}</div>
     <button class="btn ${primo?"":"pri"} blk" onclick="nuovoEvento()">＋ NUOVO EVENTO</button></div>
     <div class="h-quick"><div class="quick">
@@ -1086,6 +1140,49 @@ const fIn = (id,l,v,ph) => `<div class="fld"><label class="lb">${l}</label><inpu
 function segOne(b){ b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); }
 
 /* ---------- EVENTO (indice a colori) ---------- */
+/* ---------- AVVISO TEAM IN PARTENZA ---------- */
+function statoPartenza(ev){
+  const id = mioIdSquadra(), k = chiave(id);
+  const s12 = id ? docsOf(ev,"12").find(d=>chiave(d.f.A0)===k) : null;
+  const s20 = id ? docsOf(ev,"20").find(d=>d.rows.some(r=>!r.del && chiave(r.v.mod)===k)) : null;
+  return {id, s12, s20, ok: !!(s12 && s20)};
+}
+function boxPartenza(ev){
+  if(!ev || ev.stato==="chiuso" || !ME || ME.ruolo==="ext" || store.get("sgo.avv."+ev.id)) return "";
+  const c = mioComando(), st = statoPartenza(ev.id);
+  const x = `<button class="avx" onclick="chiudiAvviso('${ev.id}')" aria-label="Chiudi l'avviso" data-tip="Chiudi l'avviso">✕</button>`;
+  if(!["CA","NU","OR","SS"].includes(c)) return `<div class="avv">${x}<div class="avt">🚒 EVENTO APERTO · TEAM IN PARTENZA</div>
+    <p class="avs">Ogni Comando che parte compila <b>prima di partire</b>:</p>
+    <div class="avrows"><div class="avr"><span class="avn">1</span><span class="avl"><b>SGO 12</b> Scheda squadra<small>una per Comando · SAR-01 CA / NU / OR / SS</small></span><button class="btn sm" onclick="apriModulo('${ev.id}','12')">APRI</button></div>
+    <div class="avr"><span class="avn">2</span><span class="avl"><b>SGO 20</b> Manifesto del personale<small>colonna Modulo = stesso ID della SGO 12</small></span><button class="btn sm" onclick="apriModulo('${ev.id}','20')">APRI</button></div></div>
+    <p class="avf">Comando non riconosciuto nell'elenco: scrivi l'ID a mano · <a href="#" onclick="cambiaComando();return false">imposta il tuo Comando</a></p></div>`;
+  if(st.ok){ setTimeout(()=>{ const b=document.querySelector(".avv.pronti"); if(b){ b.classList.add("via"); setTimeout(()=>{ store.set("sgo.avv."+ev.id,1); b.remove(); },600); } }, 6000);
+    return `<div class="avv pronti">${x}<div class="avt">✅ ${esc(st.id)} · PRONTI A PARTIRE</div><p class="avs">Scheda squadra e manifesto del personale sono compilati. Buon lavoro!</p></div>`; }
+  const riga = (n, mod, nome, sub, fatto) => `<div class="avr ${fatto?"fatto":"dafare"}"><span class="avn">${fatto?"✔":n}</span>
+    <span class="avl"><b>SGO ${mod}</b> ${nome}<small>${fatto?"compilata ✔":sub}</small></span>
+    <button class="btn sm ${fatto?"":"pri"}" onclick="apriPartenza('${ev.id}','${mod}')">${fatto?"APRI":"COMPILA ORA"}</button></div>`;
+  return `<div class="avv">${x}<div class="avt">🚒 EVENTO APERTO · TEAM IN PARTENZA</div>
+    <p class="avs">Compilate <b>PRIMA di partire</b> · squadra <span class="avid">${esc(st.id)}</span> · ${(st.s12?1:0)+(st.s20?1:0)} di 2 fatti</p>
+    <div class="avrows">${riga(1,"12","Scheda squadra","una per Comando, ID "+st.id, !!st.s12)}${riga(2,"20","Manifesto del personale","tutto il personale che parte, Modulo "+st.id, !!st.s20)}</div>
+    <p class="avf">Comando: ${COMANDI[c]} · <a href="#" onclick="cambiaComando();return false">cambia</a> · fuori regione si usa SAR-01</p></div>`;
+}
+function chiudiAvviso(ev){ store.set("sgo.avv."+ev,1); const b=document.querySelector(".avv"); if(b) b.remove(); toast("Avviso chiuso. Lo ritrovi in ℹ️ Info → Se si parte"); }
+function sceltaComando(k){ store.set("sgo.comando",k); render(); }
+function cambiaComando(){ const o=sheet(`<h2>Il tuo Comando</h2><p>Serve per riconoscere la tua scheda squadra.</p>${Object.entries(COMANDI).map(([k,n])=>`<button class="opt" onclick="closeSheets();sceltaComando('${k}')"><span class="e">🚒</span><span><b>${n}</b><span>ID squadra SAR-01 ${k}</span></span></button>`).join("")}`); }
+function apriPartenza(evId, mod){
+  const st = statoPartenza(evId);
+  if(mod==="12"){ if(st.s12) return go("doc",{ev:evId, doc:st.s12.id});
+    nuovoFoglio(evId,"12"); const d=DB.docs[DB.docs.length-1]; if(d && d.mod==="12" && st.id){ d.f.A0=st.id; d.ft={"A0":now()}; touch(d,"ID squadra "+st.id); render(); } return; }
+  const ds = docsOf(evId,"20"); if(st.s20) return go("doc",{ev:evId, doc:st.s20.id});
+  if(ds.length) return go("doc",{ev:evId, doc:ds[0].id});
+  nuovoFoglio(evId,"20");
+}
+function infoPartenza(){ sheet(`<h2>🚒 Se si parte</h2>
+  <p>Appena viene aperto l'evento, <b>ogni Comando che parte</b> compila <b>prima di partire</b>:</p>
+  <div class="avrows"><div class="avr"><span class="avn">1</span><span class="avl"><b>SGO 12</b> Scheda squadra<small>una per Comando: chi siamo, mezzi, orari, capacità</small></span></div>
+  <div class="avr"><span class="avn">2</span><span class="avl"><b>SGO 20</b> Manifesto del personale<small>tutti quelli che partono, con lo stesso ID nella colonna Modulo</small></span></div></div>
+  <p style="margin-top:10px"><b>ID squadra</b><br>• In regione: <b>SAR-01 CA</b>, <b>SAR-01 NU</b>, <b>SAR-01 OR</b>, <b>SAR-01 SS</b> (uno per Comando)<br>• Fuori regione: team unico <b>SAR-01</b><br>• Altri enti o regioni: il loro codice (es. USAR-M LAZIO)</p>
+  <p class="sub">Servono al PCU/CRS e alla dashboard di situazione per sapere chi arriva, con cosa e quando.</p>`); }
 function vEvento(main, ev){
   if(!DEMO && CUR._p!==ev.id){ CUR._p=ev.id; pullDocs(ev.id); }
   caricaVerifiche(); geocodifica(ev); caricaMeteo(ev,false);
@@ -1097,6 +1194,7 @@ function vEvento(main, ev){
     <h1 class="pg">${esc(ev.nome)}</h1>
     <p class="sub">${[ev.luogo, ev.area&&"Area "+ev.area, ev.settore&&"Settore "+ev.settore, ev.squadra].filter(Boolean).map(esc).join(" · ")}<br>
       Periodo: ${fDTL(ev.inizio)||"—"} → ${fDTL(ev.fine)||"—"} ${ev.stato==="chiuso"?'<span class="tag ok">CHIUSO</span>':""}</p>
+    ${boxPartenza(ev)}
     <div id="verBox">${boxVerifica(ev.id)}</div>
     <div data-meteo="${ev.id}">${cardMeteo(ev)}</div>
     <div class="kpi" data-tip="Contati in automatico dai moduli 07, 09, 14-16 e 06"><div><b>${rowsOf("07")}</b><span>VITTIME</span></div><div><b>${disp}</b><span>DISPERSI</span></div>
@@ -1263,7 +1361,7 @@ function importaPersonale(id){
   const f=o.querySelector("#ipF"); maiuscolo(f); f.oninput=()=>o.querySelectorAll("#ipL label").forEach(l=>l.hidden=!l.dataset.n.includes(f.value.toUpperCase()));
   o.querySelector("#ipOk").onclick=()=>{ let n=0;
     o.querySelectorAll("#ipL input:checked:not(:disabled)").forEach(cb=>{ const x=L[+cb.value], p=x.n.split(/\s+/);
-      d.rows.push({id:uid("r"), at:now(), by:sigla(), dt:"", v:{mod:ev.squadra||"", com:x.s?"COMANDO DI "+x.s:"", qual:x.q||"", cogn:p[0], nome:p.slice(1).join(" "), cf:"", tel:""}}); n++; });
+      d.rows.push({id:uid("r"), at:now(), by:sigla(), dt:"", v:{mod:mioIdSquadra()||ev.squadra||"", com:(x.c||x.s)?"COMANDO DI "+(x.c||x.s):"", qual:x.q||"", cogn:p[0], nome:p.slice(1).join(" "), cf:"", tel:""}}); n++; });
     if(!n) return toast("Nessun nome scelto"); touch(d,"Aggiunti "+n+" dal personale"); o.remove(); render(); toast("👥 Aggiunti "+n); };
 }
 function docReg(d,m,c){
@@ -1277,7 +1375,7 @@ function docReg(d,m,c){
         <div class="rv">${vals||'<span style="color:var(--muted)">—</span>'}</div></div>`; }).join("") || '<div class="empty">Ancora nessuna riga.<br>Premi <b>＋ RIGA</b>: numero, data e ora si mettono da soli.</div>'}</div>`;
 }
 function riga(id, rid){
-  const d=docById(id), m=M(d.mod), r = rid ? d.rows.find(x=>x.id===rid) : {id:uid("r"), dt:isoLocal(now()), v:{}}; CURMOD=d.mod;
+  const d=docById(id), m=M(d.mod), r = rid ? d.rows.find(x=>x.id===rid) : {id:uid("r"), dt:isoLocal(now()), v:(d.mod==="20" && mioIdSquadra() && ME.ruolo!=="ext") ? {mod:mioIdSquadra()} : {}}; CURMOD=d.mod;
   const o = sheet(`<h2>${rid?"Modifica riga":"Nuova riga"} · ${esc(m.s)}</h2>
     ${m.noDt?"":`<div class="fld"><label class="lb">${esc(m.dtl||"Giorno, mese, ora")}</label><div class="inrow"><input class="in" type="datetime-local" id="rwDt" value="${esc(r.dt)}"><button class="mini amb" onclick="document.getElementById('rwDt').value=isoLocal(now())">ORA</button></div></div>`}
     ${m.col.map(f=>campo(f, r.v[f[0]], "rw")).join("")}
@@ -1319,7 +1417,8 @@ function campo(f, v, ns){
   const nomi = isNome(k) ? ' list="dlNomi" autocomplete="off"' : "";
   const full = (t==="ta"||t==="foto"||t==="sk"||t==="rows"||t==="multi"||(t==="sel"&&o.length>4)) ? " full" : "";
   v = v==null ? "" : v;
-  const W = (x) => `<div class="fld${full}${CURDUBBI.has(k)?" dubbio":""}">${L}${x}</div>`;
+  const evid = CURMOD==="15" && (k==="G12"||k==="G14");
+  const W = (x) => `<div class="fld${full}${CURDUBBI.has(k)?" dubbio":""}${evid?" evid":""}">${evid?`<div class="evtag">${k==="G12"?"🏁 CHIUSURA SITO · SÌ = sito chiuso in dashboard":"🟢 VIVI · contatti e salvataggi in corso"}</div>`:""}${L}${x}</div>`;
   switch(t){
     case "ta": return W(`<textarea class="in${up}" id="${id}" data-f="${k}"${ph}>${esc(v)}</textarea>`);
     case "n":  return W(`<input class="in" id="${id}" data-f="${k}" inputmode="decimal" value="${esc(v)}">`);
@@ -1330,7 +1429,8 @@ function campo(f, v, ns){
     case "sel":return W(`<div class="seg" data-f="${k}" data-k="sel">${o.map(x=>`<button type="button" class="${v===x?"on":""}" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>`);
     case "multi": { const a = Array.isArray(v)?v:[]; return W(`<div class="seg" data-f="${k}" data-k="multi">${o.map(x=>`<button type="button" class="${a.includes(x)?"on":""}" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>`); }
     case "gps": return W(`<div class="inrow"><input class="in" id="${id}" data-f="${k}" data-gcap="${id}_c" value="${esc(v)}" placeholder="39.21712, 9.11358" inputmode="decimal">
-        <button class="mini amb" type="button" data-gps="${id}" data-tip="Usa la mia posizione (GPS del telefono)">📍</button><button class="mini tipd" type="button" data-tip="Converti da gradi-minuti-secondi" onclick="openConv('${id}')">🌐</button></div>
+        <button class="mini tipd" type="button" data-tip="Converti da gradi-minuti-secondi" onclick="openConv('${id}')">🌐</button></div>
+        <button class="btn amb blk gpsbig" type="button" data-gps="${id}" data-tip="Scrive latitudine e longitudine del telefono">📍 USA LA MIA POSIZIONE</button>
         <div class="gcap" id="${id}_c">${gcap(v)}</div>`);
     case "foto": { const ph2 = Array.isArray(v)?v:[]; return W(`<div class="ph" data-foto="${k}">${ph2.map((p,i)=>`<img src="${p}" data-i="${i}" title="Tocca per togliere">`).join("")}
         <label class="add tipr" data-tip="Scatta o allega una foto" style="display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:12px;width:96px;height:96px;font-size:26px;color:var(--muted);cursor:pointer">📷<input type="file" accept="image/*" capture="environment" hidden data-fadd="${k}"></label></div>`); }
@@ -1338,7 +1438,10 @@ function campo(f, v, ns){
         ${v?`<button class="btn sm" type="button" style="margin-top:6px" data-skopen="${k}">✏️ Modifica schizzo</button>`:""}`);
     case "rows": { const rr = Array.isArray(v)?v:[]; return W(`<div data-rows="${k}">${rr.map((r,i)=>`<div class="row" style="margin-bottom:6px">${o.map(([ck,cl])=>`<input class="in up" placeholder="${esc(cl)}" data-ri="${i}" data-rc="${ck}" value="${esc(r[ck]||"")}">`).join("")}</div>`).join("")}</div>
         <button class="btn sm" type="button" data-rowadd="${k}">＋ aggiungi squadra</button>`); }
-    default:   return W(`<input class="in${up}" id="${id}" data-f="${k}" value="${esc(v)}"${nomi}${ph}>`);
+    default: { const sg = nomi ? null : suggerimenti(k);
+      if(sg && sg.length) return W(`<input class="in${up}" id="${id}" data-f="${k}" value="${esc(v)}" list="dl_${id}" autocomplete="off"${ph}><datalist id="dl_${id}">${sg.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+        <div class="chips">${sg.slice(0,8).map(x=>`<button type="button" class="chip${chiave(x)===chiave(v)?" on":""}" data-chip="${id}" data-v="${esc(x)}">${esc(x)}</button>`).join("")}<span class="chipnote">o scrivi tu</span></div>`);
+      return W(`<input class="in${up}" id="${id}" data-f="${k}" value="${esc(v)}"${nomi}${ph}>`); }
   }
 }
 /* didascalia sotto le coordinate: formato e conversione INSARAG */
@@ -1374,6 +1477,8 @@ function bindFields(root, target, onCh, ns){
     if(!navigator.geolocation) return toast("GPS non disponibile"); toast("📍 Cerco la posizione…");
     navigator.geolocation.getCurrentPosition(p=>{ i.value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5); i.dispatchEvent(new Event("input")); toast("Posizione inserita (±"+Math.round(p.coords.accuracy)+" m)"); },
       ()=>toast("Posizione non disponibile: scrivila o usa 🌐"), {enableHighAccuracy:true, timeout:15000}); });
+  root.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>{ const i=document.getElementById(b.dataset.chip); i.value=b.dataset.v; i.dispatchEvent(new Event("input"));
+    b.parentNode.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on", c===b)); });
   root.querySelectorAll("[data-fadd]").forEach(inp=>inp.onchange=async()=>{ const k=inp.dataset.fadd; const f=inp.files[0]; if(!f) return;
     const url = await riduci(f); target[k] = (Array.isArray(target[k])?target[k]:[]).concat(url); onCh(k); render(); });
   root.querySelectorAll("[data-foto] img").forEach(im=>im.onclick=()=>{ const k=im.parentNode.dataset.foto;
@@ -1826,7 +1931,8 @@ async function invia(fine){
 }
 async function aggiornaNomi(){   // l'elenco del personale si aggiorna da solo a ogni apertura
   if(DEMO || !TOKEN) return;
-  try{ const r = await api("nomi"); if(r.ok && r.nomi && r.nomi.length){ NOMI=r.nomi; store.set("sgo.nomi",NOMI); aggiornaDatalist(); } }catch(e){}
+  try{ const r = await api("nomi"); if(r.ok && r.nomi && r.nomi.length){ NOMI=r.nomi; store.set("sgo.nomi",NOMI); aggiornaDatalist();
+    if(ME && ME.ruolo==="usar"){ const io = NOMI.find(x=>chiave(x.n)===chiave(ME.nome)); if(io && (io.c||"")!==(ME.com||"")){ ME.com=io.c||""; store.set("sgo.me",ME); render(); } } } }catch(e){}
 }
 async function pullEventi(){
   if(DEMO || !TOKEN) return;
@@ -2099,6 +2205,8 @@ function openInfo(){
     <p>• <b>Operatori USAR:</b> nome e PIN squadra. Il telefono ti ricorda per 30 giorni.<br>
     • <b>Terzi (PCU, UCL, altri enti):</b> nessun PIN, aprono solo il modulo ricevuto col link (valido 7 giorni).<br>
     • PIN dimenticato? Chiedi al referente.</p>
+    <h3 style="margin:14px 0 4px;font-size:15px">Se si parte</h3>
+    <p>Ogni Comando compila prima di partire <b>SGO 12 Scheda squadra</b> e <b>SGO 20 Manifesto</b>. ID squadra: SAR-01 CA / NU / OR / SS, fuori regione SAR-01. <a href="#" onclick="closeSheets();infoPartenza();return false">Dettagli</a> · <a href="#" onclick="Object.keys(localStorage).filter(k=>k.startsWith('sgo.avv.')).forEach(k=>localStorage.removeItem(k));closeSheets();render();return false">Mostra di nuovo l'avviso</a></p>
     <h3 style="margin:14px 0 4px;font-size:15px">Canale Telegram SGO</h3>
     <p>• Da un modulo: <b>📤 INVIA → 📢 Canale Telegram</b>. Il PDF ufficiale va nel canale con il link per compilarlo, e viene salvato su Drive.<br>
     • Quando un ente esterno (PCU, UCL…) compila o finisce un modulo, nel canale arriva l'avviso.<br>
